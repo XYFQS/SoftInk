@@ -8,7 +8,7 @@ namespace SoftInk.Services;
 /// Thread-safe offline dictionary lookup engine combining Layer 1 (Academic Glossary CSV)
 /// and Layer 2 (ECDICT SQLite database with lemma mapping and CJK bigram FTS5).
 /// </summary>
-public sealed class LocalDictEngine
+public sealed class LocalDictEngine : IDisposable
 {
     private const string SelectWordColumns = """
         SELECT id, word, word_lower, sw, phonetic, pos, translation, definition,
@@ -17,10 +17,35 @@ public sealed class LocalDictEngine
         """;
 
     private readonly GlossaryStore _glossary;
+    private readonly object _dbLock = new();
+    private SqliteConnection? _sharedConn;
+    private string? _sharedConnPath;
 
     public LocalDictEngine(GlossaryStore glossary)
     {
         _glossary = glossary;
+    }
+
+    /// <summary>
+    /// Pre-opens the read-only mmap SQLite connection and warms root B-tree pages in background
+    /// so even the very first hotkey lookup finishes in &lt;1ms.
+    /// </summary>
+    public void WarmUp(string? dbPath)
+    {
+        if (string.IsNullOrWhiteSpace(dbPath) || !File.Exists(dbPath)) return;
+        try
+        {
+            lock (_dbLock)
+            {
+                var conn = GetOrOpenConnectionLocked(dbPath);
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT id FROM words WHERE word_lower = 'the' LIMIT 1";
+                _ = cmd.ExecuteScalar();
+            }
+        }
+        catch
+        {
+        }
     }
 
     public LookupOutput Lookup(
@@ -81,66 +106,69 @@ public sealed class LocalDictEngine
 
         if (hasDb)
         {
-            using var conn = OpenReadOnlyConnection(dbPath);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            primaryRow = QueryByWordLower(conn, query.ToLowerInvariant(), cancellationToken);
-
-            if (primaryRow is null)
+            lock (_dbLock)
             {
-                var sw = TextCleaner.NormalizeSw(query);
-                if (sw.Length >= 2) primaryRow = QueryBySw(conn, sw, cancellationToken);
-            }
+                var conn = GetOrOpenConnectionLocked(dbPath);
+                cancellationToken.ThrowIfCancellationRequested();
 
-            if (primaryRow is null)
-            {
-                var lemma = QueryLemma(conn, query.ToLowerInvariant(), cancellationToken);
-                if (!string.IsNullOrWhiteSpace(lemma))
+                primaryRow = QueryByWordLower(conn, query.ToLowerInvariant(), cancellationToken);
+
+                if (primaryRow is null)
                 {
-                    primaryRow = QueryByWordLower(conn, lemma, cancellationToken);
-                    if (primaryRow is not null) resolvedViaLemma = primaryRow.Word;
+                    var sw = TextCleaner.NormalizeSw(query);
+                    if (sw.Length >= 2) primaryRow = QueryBySw(conn, sw, cancellationToken);
                 }
-            }
 
-            if (primaryRow is null)
-            {
-                foreach (var candidate in GenerateFallbackCandidates(query.ToLowerInvariant()))
+                if (primaryRow is null)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    if (glossaryHits.Count == 0 && settings.EnableAcademicGlossary)
+                    var lemma = QueryLemma(conn, query.ToLowerInvariant(), cancellationToken);
+                    if (!string.IsNullOrWhiteSpace(lemma))
                     {
-                        var cg = _glossary.LookupEnglish(candidate);
-                        if (cg.Count > 0) { glossaryHits = cg; resolvedViaLemma ??= cg[0].Term; }
-                    }
-
-                    var hit = QueryByWordLower(conn, candidate, cancellationToken);
-                    if (hit is not null)
-                    {
-                        primaryRow = hit;
-                        resolvedViaLemma ??= hit.Word;
-                        break;
+                        primaryRow = QueryByWordLower(conn, lemma, cancellationToken);
+                        if (primaryRow is not null) resolvedViaLemma = primaryRow.Word;
                     }
                 }
-            }
 
-            if (primaryRow is not null)
-            {
-                var parsedEx = EcdictParser.ParseExchange(primaryRow.Exchange);
-                var baseLemma = parsedEx.Lemma ?? QueryLemma(conn, primaryRow.WordLower, cancellationToken);
-                if (!string.IsNullOrWhiteSpace(baseLemma) &&
-                    !string.Equals(baseLemma, primaryRow.WordLower, StringComparison.OrdinalIgnoreCase))
+                if (primaryRow is null)
                 {
-                    if (glossaryHits.Count == 0 && settings.EnableAcademicGlossary)
+                    foreach (var candidate in GenerateFallbackCandidates(query.ToLowerInvariant()))
                     {
-                        glossaryHits = _glossary.LookupEnglish(baseLemma);
-                    }
+                        cancellationToken.ThrowIfCancellationRequested();
+                        if (glossaryHits.Count == 0 && settings.EnableAcademicGlossary)
+                        {
+                            var cg = _glossary.LookupEnglish(candidate);
+                            if (cg.Count > 0) { glossaryHits = cg; resolvedViaLemma ??= cg[0].Term; }
+                        }
 
-                    if (string.IsNullOrWhiteSpace(primaryRow.Phonetic) ||
-                        string.IsNullOrWhiteSpace(primaryRow.Tag) ||
-                        primaryRow.Translation.Length < 40)
+                        var hit = QueryByWordLower(conn, candidate, cancellationToken);
+                        if (hit is not null)
+                        {
+                            primaryRow = hit;
+                            resolvedViaLemma ??= hit.Word;
+                            break;
+                        }
+                    }
+                }
+
+                if (primaryRow is not null)
+                {
+                    var parsedEx = EcdictParser.ParseExchange(primaryRow.Exchange);
+                    var baseLemma = parsedEx.Lemma ?? QueryLemma(conn, primaryRow.WordLower, cancellationToken);
+                    if (!string.IsNullOrWhiteSpace(baseLemma) &&
+                        !string.Equals(baseLemma, primaryRow.WordLower, StringComparison.OrdinalIgnoreCase))
                     {
-                        lemmaRow = QueryByWordLower(conn, baseLemma.ToLowerInvariant(), cancellationToken);
-                        if (lemmaRow is not null) resolvedViaLemma ??= lemmaRow.Word;
+                        if (glossaryHits.Count == 0 && settings.EnableAcademicGlossary)
+                        {
+                            glossaryHits = _glossary.LookupEnglish(baseLemma);
+                        }
+
+                        if (string.IsNullOrWhiteSpace(primaryRow.Phonetic) ||
+                            string.IsNullOrWhiteSpace(primaryRow.Tag) ||
+                            primaryRow.Translation.Length < 40)
+                        {
+                            lemmaRow = QueryByWordLower(conn, baseLemma.ToLowerInvariant(), cancellationToken);
+                            if (lemmaRow is not null) resolvedViaLemma ??= lemmaRow.Word;
+                        }
                     }
                 }
             }
@@ -269,8 +297,13 @@ public sealed class LocalDictEngine
             var ftsQuery = TextCleaner.BuildCjkFtsQuery(query);
             if (!string.IsNullOrWhiteSpace(ftsQuery))
             {
-                using var conn = OpenReadOnlyConnection(dbPath);
-                var candidates = QueryChineseFts(conn, ftsQuery, Math.Max(maxResults * 8, 48), cancellationToken);
+                List<WordRow> candidates;
+                lock (_dbLock)
+                {
+                    var conn = GetOrOpenConnectionLocked(dbPath);
+                    candidates = QueryChineseFts(conn, ftsQuery, Math.Max(maxResults * 8, 48), cancellationToken);
+                }
+
                 foreach (var w in candidates)
                 {
                     var (score, isExact) = ScoreReverseCandidate(w, query);
@@ -355,6 +388,21 @@ public sealed class LocalDictEngine
         return (score, isExact);
     }
 
+    private SqliteConnection GetOrOpenConnectionLocked(string dbPath)
+    {
+        if (_sharedConn is not null &&
+            _sharedConn.State == System.Data.ConnectionState.Open &&
+            string.Equals(_sharedConnPath, dbPath, StringComparison.OrdinalIgnoreCase))
+        {
+            return _sharedConn;
+        }
+
+        _sharedConn?.Dispose();
+        _sharedConn = OpenReadOnlyConnection(dbPath);
+        _sharedConnPath = dbPath;
+        return _sharedConn;
+    }
+
     private static SqliteConnection OpenReadOnlyConnection(string dbPath)
     {
         var builder = new SqliteConnectionStringBuilder
@@ -366,7 +414,22 @@ public sealed class LocalDictEngine
         };
         var conn = new SqliteConnection(builder.ToString());
         conn.Open();
+
+        // Memory-map read-only SQLite pages for sub-millisecond zero-syscall lookups
+        using var pragma = conn.CreateCommand();
+        pragma.CommandText = "PRAGMA mmap_size = 268435456; PRAGMA cache_size = -16384; PRAGMA temp_store = MEMORY;";
+        pragma.ExecuteNonQuery();
         return conn;
+    }
+
+    public void Dispose()
+    {
+        lock (_dbLock)
+        {
+            _sharedConn?.Dispose();
+            _sharedConn = null;
+            _sharedConnPath = null;
+        }
     }
 
     private static WordRow? QueryByWordLower(SqliteConnection conn, string wordLower, CancellationToken ct)

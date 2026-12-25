@@ -3,12 +3,15 @@
     Bootstraps reproducible binary assets for SoftInk into local_assets/ (gitignored):
       1. Downloads SIL OFL 1.1 Noto Serif CJK SC Medium and subsets it (~24 MB -> ~2.5 MB)
       2. Downloads skywind3000/ECDICT CSV and builds optimized local_dict.db
-      3. Optionally (-IncludeSentenceModel) downloads llama.cpp Vulkan runtime + HY-MT1.5-1.8B GGUF
+      3. Optional (-IncludeSentenceEngine): downloads MIT llama.cpp Vulkan win-x64 runtime (~24 MB)
+      4. Optional (-IncludeSentenceModel): downloads both llama.cpp runtime and HY-MT1.5-1.8B GGUF (~1.08 GB)
 .EXAMPLE
     .\scripts\setup_assets.ps1
+    .\scripts\setup_assets.ps1 -IncludeSentenceEngine
     .\scripts\setup_assets.ps1 -IncludeSentenceModel
 #>
 param(
+    [switch]$IncludeSentenceEngine,
     [switch]$IncludeSentenceModel,
     [switch]$Force
 )
@@ -77,12 +80,16 @@ if ((-not (Test-Path $dbOut)) -or $Force) {
     Write-Host "[Skip] local_dict.db already exists: $dbOut" -ForegroundColor DarkGray
 }
 
-# 3. Optional: Download llama.cpp Vulkan runtime + HY-MT1.5-1.8B GGUF into local_assets/
-if ($IncludeSentenceModel) {
+# 3. Optional: Download MIT llama.cpp Vulkan Windows x64 runtime
+if ($IncludeSentenceEngine -or $IncludeSentenceModel) {
     $llamaExe = Join-Path $RepoRoot 'local_assets\runtime\llama\llama-server.exe'
     if ((-not (Test-Path $llamaExe)) -or $Force) {
         Write-Host "[Query] Resolving latest llama.cpp Vulkan win-x64 release..." -ForegroundColor Cyan
-        $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/ggml-org/llama.cpp/releases/latest' -TimeoutSec 30
+        $headers = @{ 'User-Agent' = 'SoftInk-Setup' }
+        if ($env:GITHUB_TOKEN) {
+            $headers['Authorization'] = "Bearer $env:GITHUB_TOKEN"
+        }
+        $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/ggml-org/llama.cpp/releases/latest' -Headers $headers -TimeoutSec 30
         $asset = $rel.assets | Where-Object { $_.name -match 'bin-win-vulkan-x64\.zip$' } | Select-Object -First 1
         if (-not $asset) { throw 'Could not locate win-vulkan-x64 release asset in ggml-org/llama.cpp.' }
 
@@ -98,7 +105,10 @@ if ($IncludeSentenceModel) {
     } else {
         Write-Host "[Skip] llama-server.exe already exists." -ForegroundColor DarkGray
     }
+}
 
+# 4. Optional: Download Tencent HY-MT1.5-1.8B GGUF model (~1.08 GB, local dev only)
+if ($IncludeSentenceModel) {
     $modelOut = Join-Path $RepoRoot 'local_assets\models\HY-MT1.5-1.8B-Q4_K_M.gguf'
     Download-File `
         -Url 'https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF/resolve/main/HY-MT1.5-1.8B-Q4_K_M.gguf' `

@@ -1,7 +1,10 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using SoftInk.Models;
 using SoftInk.Services;
 using SoftInk.ViewModels;
@@ -14,6 +17,7 @@ public partial class MainWindow : Window
     private readonly AppSettings _settings;
     private readonly SettingsStore _settingsStore;
     private readonly ThemeManager _themeManager;
+    private readonly DispatcherTimer _resizeSaveTimer;
     private bool _allowClose;
     private bool _isInitializing = true;
 
@@ -33,6 +37,13 @@ public partial class MainWindow : Window
         Width = Math.Clamp(settings.WindowWidth, MinWidth, MaxWidth);
         Height = Math.Clamp(settings.WindowHeight, MinHeight, MaxHeight);
 
+        _resizeSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        _resizeSaveTimer.Tick += (_, _) =>
+        {
+            _resizeSaveTimer.Stop();
+            _settingsStore.Save(_settings);
+        };
+
         SourceInitialized += (_, _) =>
         {
             _themeManager.ApplyWindowDwm(this);
@@ -40,11 +51,23 @@ public partial class MainWindow : Window
         };
     }
 
+    /// <summary>
+    /// Pre-initializes Win32 HWND + DWM styling silently during silent boot so the first popup is instant.
+    /// </summary>
+    public void WarmUpHandleSilently()
+    {
+        try
+        {
+            _ = new WindowInteropHelper(this).EnsureHandle();
+        }
+        catch
+        {
+        }
+    }
+
     public void ShowNearCursor(System.Windows.Point physicalCursorPt)
     {
-        var screen = System.Windows.Forms.Screen.FromPoint(
-            new System.Drawing.Point((int)physicalCursorPt.X, (int)physicalCursorPt.Y));
-        var workArea = screen.WorkingArea;
+        var workArea = GetMonitorWorkAreaFast((int)physicalCursorPt.X, (int)physicalCursorPt.Y);
 
         var dpi = VisualTreeHelper.GetDpi(this);
         var scaleX = dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1.0;
@@ -81,12 +104,47 @@ public partial class MainWindow : Window
 
         if (!IsVisible) Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
-        Activate();
+
+        BringToForegroundReliable();
 
         if (!_vm.IsSettingsOpen)
         {
             QueryTextBox.Focus();
             QueryTextBox.CaretIndex = QueryTextBox.Text.Length;
+        }
+    }
+
+    /// <summary>
+    /// Reliably surfaces SoftInk without stalling on Windows Foreground Lock timeouts.
+    /// </summary>
+    private void BringToForegroundReliable()
+    {
+        Activate();
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+
+        if (GetForegroundWindow() == hwnd) return;
+
+        if (SetForegroundWindow(hwnd)) return;
+
+        // Fast fallback when another process currently owns foreground lock
+        var fg = GetForegroundWindow();
+        if (fg != IntPtr.Zero)
+        {
+            var fgThread = GetWindowThreadProcessId(fg, out _);
+            var curThread = GetCurrentThreadId();
+            if (fgThread != 0 && fgThread != curThread && AttachThreadInput(curThread, fgThread, true))
+            {
+                try
+                {
+                    BringWindowToTop(hwnd);
+                    SetForegroundWindow(hwnd);
+                }
+                finally
+                {
+                    AttachThreadInput(curThread, fgThread, false);
+                }
+            }
         }
     }
 
@@ -124,7 +182,6 @@ public partial class MainWindow : Window
     {
         if (e.Key == Key.Escape)
         {
-            // If HotkeyRecorderBox currently has keyboard focus, let it handle Esc to cancel recording
             if (Keyboard.FocusedElement is HotkeyRecorderBox)
             {
                 return;
@@ -167,7 +224,8 @@ public partial class MainWindow : Window
         if (_isInitializing || !IsVisible || WindowState != WindowState.Normal) return;
         _settings.WindowWidth = Math.Round(ActualWidth);
         _settings.WindowHeight = Math.Round(ActualHeight);
-        _settingsStore.Save(_settings);
+        _resizeSaveTimer.Stop();
+        _resizeSaveTimer.Start();
     }
 
     private void Window_Deactivated(object sender, EventArgs e)
@@ -186,4 +244,54 @@ public partial class MainWindow : Window
             Hide();
         }
     }
+
+    private static RECT GetMonitorWorkAreaFast(int x, int y)
+    {
+        var pt = new POINT { X = x, Y = y };
+        var monitor = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+        if (monitor != IntPtr.Zero)
+        {
+            var mi = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
+            if (GetMonitorInfo(monitor, ref mi))
+            {
+                return mi.rcWork;
+            }
+        }
+
+        return new RECT
+        {
+            Left = 0,
+            Top = 0,
+            Right = (int)SystemParameters.PrimaryScreenWidth,
+            Bottom = (int)SystemParameters.PrimaryScreenHeight
+        };
+    }
+
+    #region Fast Win32 Monitor & Foreground Interop
+    private const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct POINT { public int X; public int Y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MONITORINFO
+    {
+        public uint cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public uint dwFlags;
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromPoint(POINT pt, uint dwFlags);
+    [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool BringWindowToTop(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+    #endregion
 }

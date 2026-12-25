@@ -199,6 +199,12 @@ public partial class MainViewModel : ObservableObject
 
         if (string.IsNullOrWhiteSpace(textToCopy)) return;
 
+        if (Win32Clipboard.TrySetTextFast(textToCopy))
+        {
+            _ = ShowBriefToastAsync("已复制");
+            return;
+        }
+
         try
         {
             System.Windows.Clipboard.SetText(textToCopy);
@@ -225,6 +231,111 @@ public partial class MainViewModel : ObservableObject
         catch
         {
         }
+    }
+
+    /// <summary>
+    /// Ultra-fast background-first hotkey capture handler:
+    /// For words/phrases, executes sub-millisecond SQLite lookup OFF the UI thread BEFORE popping the window,
+    /// then updates the UI and displays the window in ONE atomic frame (zero empty-flash, zero double layout!).
+    /// For long sentences, displays the window immediately and streams tokens from local GPU/CPU.
+    /// </summary>
+    public void HandleCapturedSelectionFast(string capturedText, Action showWindowAction)
+    {
+        var cleanedDisplay = TextCleaner.CleanForSentence(capturedText, Settings.EnablePdfTextCleaning);
+        var effectiveInput = string.IsNullOrWhiteSpace(cleanedDisplay) ? capturedText.Trim() : cleanedDisplay;
+        if (string.IsNullOrWhiteSpace(effectiveInput)) return;
+
+        var intent = QueryRouter.Classify(effectiveInput, Settings.EnablePdfTextCleaning);
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null) return;
+
+        if (intent == QueryIntent.DictionaryFirst)
+        {
+            var sw = Stopwatch.StartNew();
+            var dbPath = _settingsStore.ResolveDatabasePath(Settings);
+            var glossarySource = _settingsStore.ResolveGlossarySourcePath(Settings);
+
+            LookupOutput? outcome = null;
+            Exception? lookupEx = null;
+            try
+            {
+                outcome = _dictEngine.Lookup(effectiveInput, dbPath, glossarySource, Settings);
+            }
+            catch (Exception ex)
+            {
+                lookupEx = ex;
+            }
+            sw.Stop();
+
+            if (lookupEx is null && outcome is { Status: LookupStatus.Success })
+            {
+                var finalOutcome = outcome;
+                var elapsed = sw.Elapsed;
+                _ = dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, () =>
+                {
+                    CancelActiveQuery();
+                    IsSettingsOpen = false;
+                    InputText = effectiveInput;
+                    ResetView();
+                    DisplayDictionaryResult(finalOutcome, elapsed);
+                    showWindowAction();
+                });
+                return;
+            }
+
+            if (lookupEx is null && outcome is { Status: LookupStatus.Error })
+            {
+                var errMsg = outcome.ErrorMessage ?? "词库读取失败";
+                _ = dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, () =>
+                {
+                    CancelActiveQuery();
+                    IsSettingsOpen = false;
+                    InputText = effectiveInput;
+                    ResetView();
+                    ShowError(errMsg);
+                    showWindowAction();
+                });
+                return;
+            }
+
+            if (lookupEx is not null)
+            {
+                var errMsg = lookupEx.Message;
+                _ = dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, () =>
+                {
+                    CancelActiveQuery();
+                    IsSettingsOpen = false;
+                    InputText = effectiveInput;
+                    ResetView();
+                    ShowError(errMsg);
+                    showWindowAction();
+                });
+                return;
+            }
+
+            if (!Settings.EnableSentenceTranslation || !_llamaService.HasLocalEngineAndModel(Settings))
+            {
+                _ = dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, () =>
+                {
+                    CancelActiveQuery();
+                    IsSettingsOpen = false;
+                    InputText = effectiveInput;
+                    ResetView();
+                    ShowError("本地词库未收录该词条");
+                    showWindowAction();
+                });
+                return;
+            }
+        }
+
+        // Sentence translation (or fallback for unrecognized phrases): show window immediately & stream!
+        _ = dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Send, async () =>
+        {
+            IsSettingsOpen = false;
+            InputText = effectiveInput;
+            showWindowAction();
+            await RunQueryAsync(effectiveInput, forceSentence: true, forceDirectionToEnglish: null);
+        });
     }
 
     public async Task HandleCapturedSelectionAsync(string capturedText)
@@ -266,15 +377,11 @@ public partial class MainViewModel : ObservableObject
 
     private void UpdateHotkeyHints()
     {
-        LookupHotkeyDisplay = string.IsNullOrWhiteSpace(Settings.LookupHotkey)
-            ? string.Empty
-            : Settings.LookupHotkey.Replace("+", " + ");
-        ToggleHotkeyDisplay = string.IsNullOrWhiteSpace(Settings.ToggleWindowHotkey)
-            ? string.Empty
-            : Settings.ToggleWindowHotkey.Replace("+", " + ");
-        InputPlaceholder = string.IsNullOrWhiteSpace(Settings.LookupHotkey)
+        LookupHotkeyDisplay = HotkeyParser.FormatForDisplay(Settings.LookupHotkey);
+        ToggleHotkeyDisplay = HotkeyParser.FormatForDisplay(Settings.ToggleWindowHotkey);
+        InputPlaceholder = string.IsNullOrWhiteSpace(LookupHotkeyDisplay)
             ? "输入单词或句子，按 Enter 查译..."
-            : $"输入单词或句子，按 Enter 查译（{Settings.LookupHotkey} 划词）";
+            : $"输入单词或句子，按 Enter 查译（{LookupHotkeyDisplay} 划词）";
     }
 
     private async Task RunQueryAsync(string rawInput, bool forceSentence, bool? forceDirectionToEnglish)

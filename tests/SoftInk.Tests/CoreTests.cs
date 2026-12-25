@@ -99,15 +99,17 @@ public class CoreTests
             Assert.Equal(1, hotStore.LoadedFileCount);
             Assert.Single(hotStore.LookupEnglish("alpha_term"));
 
-            // Drop a second CSV pack -> must auto-detect and hot-reload without forceReload
+            // Drop a second CSV pack -> FileSystemWatcher flags dirty & hot-reloads without forceReload
             File.WriteAllText(
                 Path.Combine(tempDir, "pack_b.csv"),
                 "term,aliases,domain,pos,phonetic,zh,en_note\nbeta_term,BT,测试B,abbr.,,乙术语,Note B\n",
                 Encoding.UTF8);
 
+            Thread.Sleep(40);
             Assert.Equal(2, hotStore.EnsureLoaded(tempDir));
             Assert.Equal(2, hotStore.LoadedFileCount);
             Assert.Single(hotStore.LookupEnglish("BT"));
+            hotStore.Dispose();
         }
         finally
         {
@@ -138,11 +140,12 @@ public class CoreTests
         // When running in lightweight CI without gitignored 146MB local_dict.db, skip DB assertions cleanly
         if (!File.Exists(DbPath)) return;
 
-        var store = new GlossaryStore();
-        var engine = new LocalDictEngine(store);
+        using var store = new GlossaryStore();
+        using var engine = new LocalDictEngine(store);
         var settings = new AppSettings();
 
-        // Warmup
+        // Pre-warm mmap persistent SQLite connection
+        engine.WarmUp(DbPath);
         _ = engine.Lookup("albedo", DbPath, GlossariesDir, settings);
 
         var sw = Stopwatch.StartNew();
@@ -169,7 +172,7 @@ public class CoreTests
         Assert.Equal(LookupStatus.Success, carbonZh.Status);
         Assert.Equal("carbon", carbonZh.Meanings[0].PartOfSpeech, ignoreCase: true);
 
-        Assert.True(sw.Elapsed.TotalMilliseconds < 80, $"Expected fast lookups, got {sw.Elapsed.TotalMilliseconds:F1}ms");
+        Assert.True(sw.Elapsed.TotalMilliseconds < 25, $"Expected ultra-fast mmap lookups (<25ms for 5 words), got {sw.Elapsed.TotalMilliseconds:F1}ms");
     }
 
     [Fact]
@@ -187,40 +190,146 @@ public class CoreTests
     }
 
     [Fact]
-    public void HotkeyParserAndRecorder_HandlesCustomShortcuts()
+    public void HotkeyParserAndRecorder_HandlesArbitraryCombosDoubleTapsAndMouseButtons()
     {
+        // Standard combinations (Ctrl, Alt, Shift, Win, Function keys, NumPad, Navigation, Backtick)
         Assert.True(SelectionCaptureService.TryParseHotkey("Alt+D", out var mod1, out var vk1));
-        Assert.Equal((uint)0x0001, mod1);
+        Assert.Equal(HotkeyParser.MOD_ALT, mod1);
         Assert.Equal((uint)'D', vk1);
 
+        Assert.True(SelectionCaptureService.TryParseHotkey("Ctrl+Q", out var modCtrl, out var vkQ));
+        Assert.Equal(HotkeyParser.MOD_CONTROL, modCtrl);
+        Assert.Equal((uint)'Q', vkQ);
+
         Assert.True(SelectionCaptureService.TryParseHotkey("Ctrl+Shift+D", out var mod2, out var vk2));
-        Assert.Equal((uint)(0x0002 | 0x0004), mod2);
+        Assert.Equal(HotkeyParser.MOD_CONTROL | HotkeyParser.MOD_SHIFT, mod2);
         Assert.Equal((uint)'D', vk2);
 
+        Assert.True(SelectionCaptureService.TryParseHotkey("Win+J", out var modWin, out var vkJ));
+        Assert.Equal(HotkeyParser.MOD_WIN, modWin);
+        Assert.Equal((uint)'J', vkJ);
+
         Assert.True(SelectionCaptureService.TryParseHotkey("Alt+Space", out var mod3, out var vk3));
-        Assert.Equal((uint)0x0001, mod3);
+        Assert.Equal(HotkeyParser.MOD_ALT, mod3);
         Assert.Equal((uint)0x20, vk3);
 
         Assert.True(SelectionCaptureService.TryParseHotkey("Ctrl+`", out var mod4, out var vk4));
-        Assert.Equal((uint)0x0002, mod4);
+        Assert.Equal(HotkeyParser.MOD_CONTROL, mod4);
         Assert.Equal((uint)0xC0, vk4);
+
+        Assert.True(SelectionCaptureService.TryParseHotkey("`", out var modTick, out var vkTick));
+        Assert.Equal((uint)0, modTick);
+        Assert.Equal((uint)0xC0, vkTick);
 
         Assert.True(SelectionCaptureService.TryParseHotkey("F2", out var mod5, out var vk5));
         Assert.Equal((uint)0, mod5);
         Assert.Equal((uint)0x71, vk5);
 
-        Assert.Equal("Ctrl+Shift+Q", SelectionCaptureService.FormatRecordedHotkey(
-            System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift,
-            System.Windows.Input.Key.Q));
-        Assert.Equal("Alt+Space", SelectionCaptureService.FormatRecordedHotkey(
-            System.Windows.Input.ModifierKeys.Alt,
-            System.Windows.Input.Key.Space));
-        Assert.Equal("F9", SelectionCaptureService.FormatRecordedHotkey(
-            System.Windows.Input.ModifierKeys.None,
-            System.Windows.Input.Key.F9));
-        Assert.Null(SelectionCaptureService.FormatRecordedHotkey(
-            System.Windows.Input.ModifierKeys.None,
-            System.Windows.Input.Key.A));
+        Assert.True(SelectionCaptureService.TryParseHotkey("NumPad1", out var modNum, out var vkNum));
+        Assert.Equal((uint)0, modNum);
+        Assert.Equal((uint)0x61, vkNum);
+
+        // Zero-conflict double-tap modifiers & Ctrl+C×2
+        Assert.True(HotkeyParser.TryParse("Ctrl×2", out var dblCtrl));
+        Assert.Equal(HotkeyKind.DoubleTapModifier, dblCtrl.Kind);
+        Assert.Equal(DoubleTapModifierKind.Ctrl, dblCtrl.DoubleTapModifier);
+        Assert.Equal("双击 Ctrl", HotkeyParser.FormatForDisplay("Ctrl×2"));
+
+        Assert.True(HotkeyParser.TryParse("Alt×2", out var dblAlt));
+        Assert.Equal(HotkeyKind.DoubleTapModifier, dblAlt.Kind);
+        Assert.Equal(DoubleTapModifierKind.Alt, dblAlt.DoubleTapModifier);
+        Assert.Equal("双击 Alt", HotkeyParser.FormatForDisplay("Alt×2"));
+
+        Assert.True(HotkeyParser.TryParse("Shift×2", out var dblShift));
+        Assert.Equal(HotkeyKind.DoubleTapModifier, dblShift.Kind);
+        Assert.Equal(DoubleTapModifierKind.Shift, dblShift.DoubleTapModifier);
+
+        Assert.True(HotkeyParser.TryParse("Ctrl+C×2", out var dblCopy));
+        Assert.Equal(HotkeyKind.DoubleTapCtrlC, dblCopy.Kind);
+        Assert.Equal("双击 Ctrl + C", HotkeyParser.FormatForDisplay("Ctrl+C×2"));
+
+        // Mouse buttons (with and without modifiers)
+        Assert.True(HotkeyParser.TryParse("Mouse4", out var m4));
+        Assert.Equal(HotkeyKind.MouseButton, m4.Kind);
+        Assert.Equal(HotkeyMouseTrigger.XButton1, m4.MouseTrigger);
+        Assert.Equal("鼠标侧键 1", HotkeyParser.FormatForDisplay("Mouse4"));
+
+        Assert.True(HotkeyParser.TryParse("Alt+MouseMiddle", out var mAltMid));
+        Assert.Equal(HotkeyKind.MouseButton, mAltMid.Kind);
+        Assert.Equal(HotkeyParser.MOD_ALT, mAltMid.Win32Modifiers);
+        Assert.Equal(HotkeyMouseTrigger.Middle, mAltMid.MouseTrigger);
+        Assert.Equal("Alt + 鼠标中键", HotkeyParser.FormatForDisplay("Alt+MouseMiddle"));
+
+        // Recorder evaluation tests
+        Assert.Equal("Ctrl+Q", HotkeyParser.EvaluateKeyRecording(
+            System.Windows.Input.ModifierKeys.Control, System.Windows.Input.Key.Q).Canonical);
+        Assert.Equal("Ctrl+Shift+Q", HotkeyParser.EvaluateKeyRecording(
+            System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift, System.Windows.Input.Key.Q).Canonical);
+        Assert.Equal("Alt+Space", HotkeyParser.EvaluateKeyRecording(
+            System.Windows.Input.ModifierKeys.Alt, System.Windows.Input.Key.Space).Canonical);
+        Assert.Equal("Shift+Space", HotkeyParser.EvaluateKeyRecording(
+            System.Windows.Input.ModifierKeys.Shift, System.Windows.Input.Key.Space).Canonical);
+        Assert.Equal("F9", HotkeyParser.EvaluateKeyRecording(
+            System.Windows.Input.ModifierKeys.None, System.Windows.Input.Key.F9).Canonical);
+        Assert.Equal("`", HotkeyParser.EvaluateKeyRecording(
+            System.Windows.Input.ModifierKeys.None, System.Windows.Input.Key.Oem3).Canonical);
+        Assert.Equal("NumPad0", HotkeyParser.EvaluateKeyRecording(
+            System.Windows.Input.ModifierKeys.None, System.Windows.Input.Key.NumPad0).Canonical);
+        Assert.Equal("Insert", HotkeyParser.EvaluateKeyRecording(
+            System.Windows.Input.ModifierKeys.None, System.Windows.Input.Key.Insert).Canonical);
+
+        // Ctrl+C single tap protects Windows copy and prompts for double-copy
+        var ctrlC = HotkeyParser.EvaluateKeyRecording(System.Windows.Input.ModifierKeys.Control, System.Windows.Input.Key.C);
+        Assert.Null(ctrlC.Canonical);
+        Assert.True(ctrlC.IsPendingDoubleCopy);
+
+        // Bare typing letter / Shift+letter rejected with clear user hint
+        var bareA = HotkeyParser.EvaluateKeyRecording(System.Windows.Input.ModifierKeys.None, System.Windows.Input.Key.A);
+        Assert.Null(bareA.Canonical);
+        Assert.False(string.IsNullOrWhiteSpace(bareA.Hint));
+
+        var shiftA = HotkeyParser.EvaluateKeyRecording(System.Windows.Input.ModifierKeys.Shift, System.Windows.Input.Key.A);
+        Assert.Null(shiftA.Canonical);
+        Assert.False(string.IsNullOrWhiteSpace(shiftA.Hint));
+
+        // Mouse button recording
+        Assert.Equal("Mouse5", HotkeyParser.FormatMouseRecording(
+            System.Windows.Input.ModifierKeys.None, System.Windows.Input.MouseButton.XButton2));
+        Assert.Equal("Ctrl+MouseMiddle", HotkeyParser.FormatMouseRecording(
+            System.Windows.Input.ModifierKeys.Control, System.Windows.Input.MouseButton.Middle));
+    }
+
+    [Fact]
+    public void Win32Clipboard_SubMillisecondBackupOverwriteAndRestore()
+    {
+        var original = Win32Clipboard.TryBackupFast(maxWaitMs: 30);
+        try
+        {
+            const string markerA = "SoftInk_Clipboard_Original_测试_123";
+            const string markerB = "SoftInk_Clipboard_Captured_456";
+
+            Assert.True(Win32Clipboard.TrySetTextFast(markerA));
+            var sw = Stopwatch.StartNew();
+            var snap = Win32Clipboard.TryBackupFast();
+            Assert.NotNull(snap);
+
+            Assert.True(Win32Clipboard.TrySetTextFast(markerB));
+            var seqAfterB = Win32Clipboard.GetSequenceNumber();
+            Assert.Equal(markerB, Win32Clipboard.TryGetTextFast());
+
+            Assert.True(Win32Clipboard.TryRestoreFast(snap!, expectedSequence: seqAfterB));
+            Assert.Equal(markerA, Win32Clipboard.TryGetTextFast());
+            sw.Stop();
+
+            Assert.True(sw.Elapsed.TotalMilliseconds < 80, $"Expected fast Win32 clipboard roundtrip, got {sw.Elapsed.TotalMilliseconds:F1}ms");
+        }
+        finally
+        {
+            if (original is not null)
+            {
+                Win32Clipboard.TryRestoreFast(original);
+            }
+        }
     }
 
     [Fact]

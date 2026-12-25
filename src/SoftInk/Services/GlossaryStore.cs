@@ -10,7 +10,7 @@ namespace SoftInk.Services;
 /// Supports loading an entire directory of *.csv glossary packs (e.g. general_academic.csv,
 /// ecology_rs_cmip_ml.csv, or any user-contributed CSV) as well as a single CSV file.
 /// </summary>
-public sealed class GlossaryStore
+public sealed class GlossaryStore : IDisposable
 {
     private sealed record Snapshot(
         string? SourcePath,
@@ -31,6 +31,11 @@ public sealed class GlossaryStore
         new(StringComparer.OrdinalIgnoreCase),
         new(StringComparer.OrdinalIgnoreCase));
     private readonly object _reloadLock = new();
+    private FileSystemWatcher? _watcher;
+    private string? _watchedDir;
+    private int _dirty = 1;
+    private long _lastStatCheckTick;
+    private const long FallbackStatThrottleMs = 5000;
 
     public int EntryCount => Volatile.Read(ref _snapshot).Entries.Count;
     public int LoadedFileCount => Volatile.Read(ref _snapshot).FileCount;
@@ -87,10 +92,20 @@ public sealed class GlossaryStore
 
     public int EnsureLoaded(string? sourcePath, bool forceReload = false)
     {
+        var current = Volatile.Read(ref _snapshot);
+        if (!forceReload &&
+            Volatile.Read(ref _dirty) == 0 &&
+            current.Entries.Count > 0 &&
+            string.Equals(current.SourcePath, sourcePath, StringComparison.OrdinalIgnoreCase) &&
+            (Environment.TickCount64 - Interlocked.Read(ref _lastStatCheckTick)) < FallbackStatThrottleMs)
+        {
+            return current.Entries.Count;
+        }
+
         var files = DiscoverCsvFiles(sourcePath);
         if (files.Count == 0)
         {
-            if (forceReload || Volatile.Read(ref _snapshot).Entries.Count > 0)
+            if (forceReload || current.Entries.Count > 0)
             {
                 Volatile.Write(
                     ref _snapshot,
@@ -103,20 +118,24 @@ public sealed class GlossaryStore
                         new(StringComparer.OrdinalIgnoreCase),
                         new(StringComparer.OrdinalIgnoreCase)));
             }
+            Volatile.Write(ref _dirty, 0);
+            Interlocked.Exchange(ref _lastStatCheckTick, Environment.TickCount64);
             return 0;
         }
 
         var fingerprint = ComputeFingerprint(files);
-        var current = Volatile.Read(ref _snapshot);
         if (!forceReload &&
             string.Equals(current.SourcePath, sourcePath, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(current.Fingerprint, fingerprint, StringComparison.Ordinal))
         {
+            Volatile.Write(ref _dirty, 0);
+            Interlocked.Exchange(ref _lastStatCheckTick, Environment.TickCount64);
             return current.Entries.Count;
         }
 
         lock (_reloadLock)
         {
+            EnsureWatcherLocked(sourcePath);
             files = DiscoverCsvFiles(sourcePath);
             fingerprint = ComputeFingerprint(files);
             current = _snapshot;
@@ -124,6 +143,8 @@ public sealed class GlossaryStore
                 string.Equals(current.SourcePath, sourcePath, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(current.Fingerprint, fingerprint, StringComparison.Ordinal))
             {
+                Volatile.Write(ref _dirty, 0);
+                Interlocked.Exchange(ref _lastStatCheckTick, Environment.TickCount64);
                 return current.Entries.Count;
             }
 
@@ -158,7 +179,56 @@ public sealed class GlossaryStore
             Volatile.Write(
                 ref _snapshot,
                 new Snapshot(sourcePath, fingerprint, loadedNames.Count, loadedNames, entries, exactIndex, swIndex));
+            Volatile.Write(ref _dirty, 0);
+            Interlocked.Exchange(ref _lastStatCheckTick, Environment.TickCount64);
             return entries.Count;
+        }
+    }
+
+    private void EnsureWatcherLocked(string? sourcePath)
+    {
+        var dir = Directory.Exists(sourcePath)
+            ? sourcePath
+            : File.Exists(sourcePath) ? Path.GetDirectoryName(sourcePath) : null;
+
+        if (string.Equals(_watchedDir, dir, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _watcher?.Dispose();
+        _watcher = null;
+        _watchedDir = null;
+
+        if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
+            return;
+
+        try
+        {
+            var fsw = new FileSystemWatcher(dir, "*.csv")
+            {
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size,
+                IncludeSubdirectories = false,
+                EnableRaisingEvents = true
+            };
+            fsw.Created += (_, _) => Volatile.Write(ref _dirty, 1);
+            fsw.Changed += (_, _) => Volatile.Write(ref _dirty, 1);
+            fsw.Deleted += (_, _) => Volatile.Write(ref _dirty, 1);
+            fsw.Renamed += (_, _) => Volatile.Write(ref _dirty, 1);
+            _watcher = fsw;
+            _watchedDir = dir;
+        }
+        catch
+        {
+            // Fall back cleanly to periodic stat checks
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_reloadLock)
+        {
+            _watcher?.Dispose();
+            _watcher = null;
+            _watchedDir = null;
         }
     }
 

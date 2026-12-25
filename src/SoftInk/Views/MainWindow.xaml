@@ -865,6 +865,12 @@
                                                          RecordingEndedCommand="{Binding ResumeHotkeysAfterRecordingCommand}" />
                             </Grid>
 
+                            <TextBlock Text="支持任意 Ctrl / Alt / Shift / Win 组合、F1–F24、小键盘、双击 Ctrl / Alt / Shift、双击 Ctrl+C 以及鼠标中键/侧键（均支持中文输入法下直接录制）"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,-4,0,14" />
+
                             <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,14" />
 
                             <Grid Margin="0,0,0,14">

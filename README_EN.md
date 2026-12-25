@@ -92,6 +92,7 @@ Default shortcuts: `Alt + D` (lookup selection) and `Alt + G` (show/hide window)
 - **PDF Paper Text Cleaning** — Rejoins cross-line hyphenated breaks (`evapo-\ntranspiration` → `evapotranspiration`) and normalizes `fi` / `fl` / `ffi` ligatures.
 - **Offline Pronunciation** — Click any phonetic pill (`UK` / `US` / `IPA`) to hear native offline Windows SAPI5 pronunciation.
 - **Modular Multi-Glossary System (`glossaries/*.csv`)** — Ships with `general_academic.csv` and `ecology_rs_cmip_ml.csv` (286 terms). Drop any discipline `.csv` into `%LocalAppData%\SoftInk\glossaries\` for instant hot-reload in both dictionary lookups and sentence terminology injection.
+- **Zero-Conflict Flexible Hotkeys (IME-Safe)** — Record arbitrary `Ctrl / Alt / Shift / Win` combos, `F1–F24`, NumPad, **double-tap `Ctrl / Alt / Shift`**, **double-tap `Ctrl+C`**, or **mouse middle/side buttons (`Mouse4` / `Mouse5`)**, with real-time conflict & duplicate detection.
 - **Thoughtful Desktop Craftsmanship** — Native 8-direction resizing, full clipboard preservation (Text + Bitmap Images + FileDropList), fullscreen guard for auto-mouse selection, single-instance named-pipe window wakeup, and Win32 `JobObject` cleanup.
 
 ---

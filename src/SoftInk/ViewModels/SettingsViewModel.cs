@@ -63,7 +63,7 @@ public partial class SettingsViewModel : ObservableObject
         };
 
         _isInitializing = false;
-        UpdateHotkeyStatusTexts(_selectionService.LastLookupHotkeyRegistered, _selectionService.LastToggleHotkeyRegistered);
+        UpdateHotkeyStatusTexts(_selectionService.LookupHotkeyState, _selectionService.ToggleHotkeyState);
         RefreshStatuses();
     }
 
@@ -147,8 +147,8 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void ResumeHotkeysAfterRecording()
     {
-        var (ok1, ok2) = _selectionService.ResumeHotkeys();
-        UpdateHotkeyStatusTexts(ok1, ok2);
+        var (s1, s2) = _selectionService.ResumeHotkeys();
+        UpdateHotkeyStatusTexts(s1, s2);
     }
 
     private void ApplyHotkeys()
@@ -156,44 +156,55 @@ public partial class SettingsViewModel : ObservableObject
         _settings.LookupHotkey = LookupHotkey?.Trim() ?? string.Empty;
         _settings.ToggleWindowHotkey = ToggleWindowHotkey?.Trim() ?? string.Empty;
         _settingsStore.Save(_settings);
-        var (ok1, ok2) = _selectionService.UpdateHotkeys(_settings.LookupHotkey, _settings.ToggleWindowHotkey);
-        UpdateHotkeyStatusTexts(ok1, ok2);
+        var (s1, s2) = _selectionService.UpdateHotkeys(_settings.LookupHotkey, _settings.ToggleWindowHotkey);
+        UpdateHotkeyStatusTexts(s1, s2);
         _onSettingsSynced();
     }
 
-    private void UpdateHotkeyStatusTexts(bool lookupOk, bool toggleOk)
+    private void UpdateHotkeyStatusTexts(HotkeyRegistrationState lookupState, HotkeyRegistrationState toggleState)
     {
-        if (string.IsNullOrWhiteSpace(_settings.LookupHotkey))
+        (LookupHotkeyStatus, IsLookupHotkeyError) = FormatHotkeyStatus(_settings.LookupHotkey, lookupState, isLookup: true);
+        (ToggleHotkeyStatus, IsToggleHotkeyError) = FormatHotkeyStatus(_settings.ToggleWindowHotkey, toggleState, isLookup: false);
+    }
+
+    private static (string Text, bool IsError) FormatHotkeyStatus(
+        string rawHotkey,
+        HotkeyRegistrationState state,
+        bool isLookup)
+    {
+        var display = HotkeyParser.FormatForDisplay(rawHotkey);
+        return state switch
         {
-            LookupHotkeyStatus = "未设置（点击右侧框录制）";
-            IsLookupHotkeyError = false;
-        }
-        else if (lookupOk)
+            HotkeyRegistrationState.Unset => ("未设置（点击右侧框录制）", false),
+            HotkeyRegistrationState.Active => FormatActiveHotkeyStatus(rawHotkey, isLookup),
+            HotkeyRegistrationState.Duplicate => ($"⚠ 与另一项快捷键重复（{display}），请更换键位", true),
+            HotkeyRegistrationState.Invalid => ("⚠ 快捷键格式无效，请点击右侧框重新录制", true),
+            _ => ($"⚠ {display} 已被其他软件占用，可改用双击 Ctrl / 双击 Ctrl+C / 鼠标侧键", true)
+        };
+    }
+
+    private static (string Text, bool IsError) FormatActiveHotkeyStatus(string rawHotkey, bool isLookup)
+    {
+        if (HotkeyParser.TryParse(rawHotkey, out var b))
         {
-            LookupHotkeyStatus = "✓ 已生效（选中文本按下即可查译，完整保护剪贴板）";
-            IsLookupHotkeyError = false;
-        }
-        else
-        {
-            LookupHotkeyStatus = $"⚠ {_settings.LookupHotkey} 已被其他软件占用，点击右侧框重设";
-            IsLookupHotkeyError = true;
+            return b.Kind switch
+            {
+                HotkeyKind.DoubleTapCtrlC => (isLookup
+                    ? "✓ 已生效（选中文本连按两次 Ctrl+C 即可查译，零冲突）"
+                    : "✓ 已生效（连按两次 Ctrl+C 触发，零冲突）", false),
+                HotkeyKind.DoubleTapModifier => (isLookup
+                    ? "✓ 已生效（连按两次修饰键查译，零冲突且保护剪贴板）"
+                    : "✓ 已生效（零键位冲突，不干扰任何软件）", false),
+                HotkeyKind.MouseButton => (isLookup
+                    ? "✓ 已生效（单手鼠标按键查译，零键盘冲突）"
+                    : "✓ 已生效（鼠标按键触发，零键盘冲突）", false),
+                _ => (isLookup
+                    ? "✓ 已生效（选中文本按下即可查译，完整保护剪贴板）"
+                    : "✓ 已生效", false)
+            };
         }
 
-        if (string.IsNullOrWhiteSpace(_settings.ToggleWindowHotkey))
-        {
-            ToggleHotkeyStatus = "未设置（点击右侧框录制）";
-            IsToggleHotkeyError = false;
-        }
-        else if (toggleOk)
-        {
-            ToggleHotkeyStatus = "✓ 已生效";
-            IsToggleHotkeyError = false;
-        }
-        else
-        {
-            ToggleHotkeyStatus = $"⚠ {_settings.ToggleWindowHotkey} 已被其他软件占用，点击右侧框重设";
-            IsToggleHotkeyError = true;
-        }
+        return ("✓ 已生效", false);
     }
 
     partial void OnEnableAutoMouseSelectionChanged(bool value)

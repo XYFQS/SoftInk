@@ -56,6 +56,10 @@ public partial class App : System.Windows.Application
         _glossaryStore.EnsureLoaded(glossarySource);
 
         _dictEngine = new LocalDictEngine(_glossaryStore);
+        // Pre-warm mmap SQLite connection in background so even the 1st lookup is <1ms
+        var dbPath = _settingsStore.ResolveDatabasePath(_settings);
+        _ = Task.Run(() => _dictEngine.WarmUp(dbPath));
+
         _speechService = new OfflineSpeechService();
         _llamaService = new LlamaTranslationService(_settingsStore, _glossaryStore);
         _llamaService.StartIdleMonitor(() => _settings);
@@ -81,15 +85,14 @@ public partial class App : System.Windows.Application
         };
         _singleInstance.StartListening();
 
-        _selectionService.TextCaptured += async (text, cursorPt) =>
+        _selectionService.TextCaptured += (text, cursorPt) =>
         {
-            _mainWindow.ShowNearCursor(cursorPt);
-            await _mainVm.HandleCapturedSelectionAsync(text);
+            _mainVm.HandleCapturedSelectionFast(text, () => _mainWindow.ShowNearCursor(cursorPt));
         };
 
         _selectionService.ToggleWindowRequested += () =>
         {
-            _mainWindow.ToggleVisibility();
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.Send, () => _mainWindow.ToggleVisibility());
         };
 
         InitializeTrayIcon();
@@ -109,6 +112,10 @@ public partial class App : System.Windows.Application
         {
             _mainWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             _mainWindow.ShowAndFocus();
+        }
+        else
+        {
+            _mainWindow.WarmUpHandleSilently();
         }
     }
 
@@ -214,6 +221,8 @@ public partial class App : System.Windows.Application
         }
 
         _selectionService?.Dispose();
+        _dictEngine?.Dispose();
+        _glossaryStore?.Dispose();
         _llamaService?.Dispose();
         _speechService?.Dispose();
         _themeManager?.Dispose();

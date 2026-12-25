@@ -4,23 +4,40 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build & publish (e.g. v1.0.1)'
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  build-and-publish:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve version & tag
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          if (-not $tag.StartsWith("v")) { $tag = "v$tag" }
+          $version = $tag.TrimStart("v")
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Resolved Tag=$tag, Version=$version"
 
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: Setup Python & fonttools
+      - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -28,24 +45,48 @@ jobs:
       - name: Install fonttools for Noto Serif subsetting
         run: pip install --quiet fonttools
 
-      - name: Bootstrap assets (ECDICT SQLite + Subsetted Noto Serif CJK SC)
+      - name: Bootstrap assets (ECDICT DB + Subsetted Serif Font + llama.cpp Vulkan Engine)
         shell: pwsh
-        run: .\scripts\setup_assets.ps1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .\scripts\setup_assets.ps1 -IncludeSentenceEngine
 
       - name: Run Unit Tests
         run: dotnet test SoftInk.sln -c Release
 
-      - name: Package Portable & FrameworkDependent Releases
+      - name: Package Portable, FrameworkDependent & SentenceEngine Releases
         shell: pwsh
-        run: |
-          $ver = "${{ github.ref_name }}".TrimStart('v')
-          .\scripts\package_release.ps1 -Version $ver -SkipEngineAddon
+        run: .\scripts\package_release.ps1 -Version "${{ steps.ver.outputs.version }}"
 
-      - name: Publish GitHub Release
+      - name: Generate Release Notes
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.ver.outputs.version }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          $v = $env:RELEASE_VERSION
+          $repo = $env:GITHUB_REPO
+          $lines = @(
+            "## SoftInk v$v",
+            "",
+            "极简、优雅、100% 离线的 Windows 学术划词词典与本地整句翻译工具。",
+            "",
+            "### 3 秒选对安装包",
+            "- **绝大多数用户（推荐 · 无需安装 ``.NET 10``）**：下载 **``SoftInk-v$v-win-x64-Portable.zip``**（解压双击 ``SoftInk.exe`` 即用）",
+            "- **已安装 ``.NET 10 Desktop Runtime``（极简体积）**：下载 **``SoftInk-v$v-win-x64-FrameworkDependent.zip``**",
+            "- **可选离线整句翻译**：在主程序基础上额外下载 **``SoftInk-SentenceEngine-win-x64.zip``** 解压至 ``SoftInk.exe`` 同级目录，再按 [README 指引](https://github.com/$repo#%E5%8F%AF%E9%80%89%E8%A7%A3%E9%94%81%E6%9C%AC%E5%9C%B0%E7%A6%BB%E7%BA%BF%E6%95%B4%E5%8F%A5%E7%BF%BB%E8%AF%91) 放入本地 ``.gguf`` 模型即可。"
+          )
+          Set-Content -Path 'release\RELEASE_NOTES.md' -Value ($lines -join "`n") -Encoding UTF8
+
+      - name: Publish GitHub Release (All 3 ZIPs + SHA256SUMS.txt)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: SoftInk ${{ steps.ver.outputs.tag }}
+          body_path: release/RELEASE_NOTES.md
           generate_release_notes: true
           files: |
-            release/SoftInk-*-win-x64-Portable.zip
-            release/SoftInk-*-win-x64-FrameworkDependent.zip
+            release/SoftInk-v*-win-x64-Portable.zip
+            release/SoftInk-v*-win-x64-FrameworkDependent.zip
+            release/SoftInk-SentenceEngine-win-x64.zip
             release/SHA256SUMS.txt
