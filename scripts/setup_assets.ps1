@@ -84,17 +84,36 @@ if ((-not (Test-Path $dbOut)) -or $Force) {
 if ($IncludeSentenceEngine -or $IncludeSentenceModel) {
     $llamaExe = Join-Path $RepoRoot 'local_assets\runtime\llama\llama-server.exe'
     if ((-not (Test-Path $llamaExe)) -or $Force) {
-        Write-Host "[Query] Resolving latest llama.cpp Vulkan win-x64 release..." -ForegroundColor Cyan
+        Write-Host "[Query] Resolving latest complete llama.cpp Vulkan win-x64 release..." -ForegroundColor Cyan
         $headers = @{ 'User-Agent' = 'SoftInk-Setup' }
         if ($env:GITHUB_TOKEN) {
             $headers['Authorization'] = "Bearer $env:GITHUB_TOKEN"
         }
-        $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/ggml-org/llama.cpp/releases/latest' -Headers $headers -TimeoutSec 30
-        $asset = $rel.assets | Where-Object { $_.name -match 'bin-win-vulkan-x64\.zip$' } | Select-Object -First 1
-        if (-not $asset) { throw 'Could not locate win-vulkan-x64 release asset in ggml-org/llama.cpp.' }
+
+        $assetUrl = $null
+        $assetName = $null
+        try {
+            # Query recent 10 releases so an in-progress llama.cpp CI release (without Windows zip yet) never breaks builds
+            $rels = Invoke-RestMethod -Uri 'https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10' -Headers $headers -TimeoutSec 30
+            foreach ($r in $rels) {
+                $match = $r.assets | Where-Object { $_.name -match 'bin-win-vulkan-x64\.zip$' } | Select-Object -First 1
+                if ($match) {
+                    $assetUrl = $match.browser_download_url
+                    $assetName = $match.name
+                    break
+                }
+            }
+        } catch {
+            Write-Host "[Warn] GitHub API query failed ($($_.Exception.Message)); falling back to pinned release." -ForegroundColor Yellow
+        }
+
+        if (-not $assetUrl) {
+            $assetName = 'llama-b13710-bin-win-vulkan-x64.zip'
+            $assetUrl = "https://github.com/ggml-org/llama.cpp/releases/download/b13710/$assetName"
+        }
 
         $zipPath = Join-Path $RepoRoot 'local_assets\raw\llama-win-vulkan-x64.zip'
-        Download-File -Url $asset.browser_download_url -OutFile $zipPath -Label $asset.name
+        Download-File -Url $assetUrl -OutFile $zipPath -Label $assetName
 
         $llamaDir = Join-Path $RepoRoot 'local_assets\runtime\llama'
         if (Test-Path $llamaDir) { Remove-Item $llamaDir -Recurse -Force }
