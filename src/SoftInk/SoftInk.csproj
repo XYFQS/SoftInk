@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <UseWPF>true</UseWPF>
+        <UseWindowsForms>true</UseWindowsForms>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <LangVersion>preview</LangVersion>
+        <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+        <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+        <AssemblyName>SoftInk</AssemblyName>
+        <RootNamespace>SoftInk</RootNamespace>
+        <Version>1.0.0</Version>
+        <Product>SoftInk</Product>
+        <Authors>SoftInk Contributors</Authors>
+        <Description>Minimalist 100% offline academic dictionary and local neural sentence translator for Windows.</Description>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <SelfContained>false</SelfContained>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+        <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+        <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
+        <PackageReference Include="System.Speech" Version="10.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Resource Include="Assets\icon.png" />
+        <Resource Include="Assets\app.ico" />
+        <Resource Include="Assets\Fonts\NotoSerifSC-Medium.otf" Condition="Exists('Assets\Fonts\NotoSerifSC-Medium.otf')" />
+    </ItemGroup>
+
+    <!-- Link single-source modular glossaries and local dictionary DB into build/publish output -->
+    <ItemGroup>
+        <Content Include="..\..\data\glossaries\*.csv" Condition="Exists('..\..\data\glossaries')">
+            <Link>Data\glossaries\%(Filename)%(Extension)</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+        <Content Include="..\..\local_assets\data\local_dict.db" Condition="Exists('..\..\local_assets\data\local_dict.db')">
+            <Link>Data\local_dict.db</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
+</Project>

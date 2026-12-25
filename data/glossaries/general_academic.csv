@@ -1,0 +1,51 @@
+﻿term,aliases,domain,pos,phonetic,zh,en_note
+# === 通用科研论文阅读与写作高频学术词 (General Academic Reading & Writing) ===
+robust,robustness,学术写作,adj.,rəʊˈbʌst,稳健的；鲁棒的；可靠的,"Consistently valid across datasets, parameter choices, or sensitivity checks."
+spatiotemporal,spatio-temporal,学术写作,adj.,ˌspeɪʃiəʊˈtempərəl,时空的；时间与空间的,Varying across both geographic space and time.
+heterogeneity,spatial heterogeneity|heterogeneous,学术写作,n.,ˌhetərədʒəˈniːəti,异质性；空间异质性,Non-uniformity or spatial variability across a landscape or region.
+homogeneity,homogeneous,学术写作,n.,ˌhɒmədʒəˈniːəti,均质性；均一性,"Uniformity of properties across space, time, or data series."
+discrepancy,discrepancies,学术写作,n.,dɪˈskrepənsi,差异；不一致；分歧,"Noticeable disagreement between models, observations, or previous studies."
+benchmark,benchmarking,学术写作,n.,ˈbentʃmɑːk,基准；基线评估,Standard reference dataset or model used for systematic performance comparison.
+protocol,,学术写作,n.,ˈprəʊtəkɒl,协议；实验规范/方案,Standardized experimental or modeling procedure (e.g. CMIP6 / TRENDY protocol).
+proxy,proxies,学术写作,n.,ˈprɒksi,代用指标；替代变量,Indirect observable variable representing a hard-to-measure quantity (e.g. SIF as GPP proxy).
+trade-off,tradeoff,学术写作,n.,ˈtreɪd ɒf,权衡；此消彼长关系,Balancing competing objectives or ecosystem functions where gaining one reduces another.
+synergy,synergistic,学术写作,n.,ˈsɪnədʒi,协同作用；增效效应,Combined effect of multiple drivers exceeding the sum of their individual effects.
+antagonism,antagonistic,学术写作,n.,ænˈtæɡənɪzəm,拮抗作用；相互抵消效应,Interaction where drivers partially cancel out each other's effects.
+confounding,confounder|confounding factor,学术写作,adj.,kənˈfaʊndɪŋ,混杂的；混杂因子,Uncontrolled external variable biasing the apparent relationship between driver and response.
+mechanistic,process-based,学术写作,adj.,ˌmekəˈnɪstɪk,机理的；基于物理/生态过程的,Grounded in explicit biophysical equations rather than purely empirical correlations.
+empirical,,学术写作,adj.,ɪmˈpɪrɪkəl,经验的；实证的；基于统计观测的,Derived from observational data and statistical relationships.
+parsimonious,parsimony,学术写作,adj.,ˌpɑːsɪˈməʊniəs,简约的（奥卡姆剃刀原则）,Preferring the simplest model that adequately explains the data.
+sensitivity analysis,,学术写作,n.,,敏感性分析,Evaluating how model outputs respond to perturbations in inputs or parameters.
+validation,cross-validation|ground validation,学术写作,n.,ˌvælɪˈdeɪʃən,验证；精度检验,Evaluating model/product accuracy against independent reference observations.
+calibration,,学术写作,n.,ˌkælɪˈbreɪʃən,率定；校准；定标,Adjusting model parameters or sensor gains to match reference measurements.
+trajectory,trajectories,学术写作,n.,trəˈdʒektəri,轨迹；演变路径,"Time-evolving path of a climate, socioeconomic, or ecological state."
+regime shift,,学术写作,n.,,状态转换；格局突变,"Large, abrupt, and persistent change in ecosystem structure and dynamics."
+threshold,,学术写作,n.,ˈθreʃhəʊld,阈值；临界值,Critical value at which response behavior changes markedly.
+non-linear,nonlinear|nonlinearity,学术写作,adj.,,非线性的,Response not proportional to changes in driving variables.
+interannual,inter-annual,学术写作,adj.,ˌɪntərˈænjuəl,年际的（年与年之间的）,"Year-to-year variations (e.g. interannual variability, IAV)."
+intra-annual,seasonal,学术写作,adj.,,年内的；季节内的,Variations occurring within a single calendar year.
+decadal,multidecadal,学术写作,adj.,dɪˈkeɪdəl,年代际的；十年尺度的,Spanning one or more decades (10–30+ years).
+diurnal,diel,学术写作,adj.,daɪˈɜːnəl,日变化的；昼夜的,Recurring over a 24-hour day-night cycle.
+latitudinal,longitudinal,学术写作,adj.,ˌlætɪˈtjuːdɪnəl,纬向的；随纬度变化的,Varying systematically along geographic latitude.
+altitudinal,elevational,学术写作,adj.,ˌæltɪˈtjuːdɪnəl,海拔梯度的；随海拔变化的,Varying systematically along elevation/altitude gradients.
+mitigation,,学术写作,n.,ˌmɪtɪˈɡeɪʃən,减缓（如气候变化减排增汇）,Actions reducing greenhouse gas emissions or enhancing carbon sinks.
+adaptation,,学术写作,n.,ˌædæpˈteɪʃən,适应（气候变化适应措施）,Adjustments in ecological or human systems to cope with expected climate impacts.
+vulnerability,,学术写作,n.,ˌvʌlnərəˈbɪləti,脆弱性；易损性,Propensity of an ecosystem or region to be adversely affected by climate hazards.
+lag effect,time lag|legacy effect,学术写作,n.,,滞后效应；遗留效应,"Delayed ecological response persisting weeks, months, or years after a climate anomaly."
+carry-over effect,carryover effect,学术写作,n.,,延续效应；遗留效应,Influence of an earlier season's vegetation or moisture state on subsequent seasons.
+compounding,compound,学术写作,adj.,,复合的；叠加加剧的,Multiple concurrent or consecutive stressors amplifying total impact.
+magnitude,,学术写作,n.,ˈmæɡnɪtjuːd,量级；幅度；强度,"Size or numerical extent of a change, flux, or trend."
+prevalent,prevalence,学术写作,adj.,ˈprevələnt,普遍存在的；盛行的,Widespread across a region or period.
+ubiquitous,,学术写作,adj.,juːˈbɪkwɪtəs,普遍存在的；无处不在的,Observed nearly everywhere across biomes or global observations.
+alleviate,mitigate,学术写作,v.,əˈliːvieɪt,缓解；减轻（反义：exacerbate 加剧）,To make stress or negative impacts less severe.
+exacerbate,,学术写作,v.,ɪɡˈzæsəbeɪt,加剧；恶化,"To intensify a drought, warming trend, or ecosystem degradation."
+underscore,highlight,学术写作,v.,ˌʌndəˈskɔː,强调；凸显,To emphasize the importance of a scientific finding.
+elucidate,,学术写作,v.,ɪˈluːsɪdeɪt,阐明；揭示（机制）,To make an underlying ecological or physical mechanism clear.
+disentangle,,学术写作,v.,ˌdɪsɪnˈtæŋɡəl,剥离；解耦；区分（不同驱动因子）,To separate intertwined influences of multiple factors (e.g. climate vs land use).
+quantify,quantification,学术写作,v.,ˈkwɒntɪfaɪ,量化；定量评估,"To measure or express a flux, contribution, or uncertainty numerically."
+reconcile,,学术写作,v.,ˈrekənsaɪl,调和；弥合（不同估算结果间的分歧）,To resolve apparent inconsistencies between models and observations.
+constrain,constrained,学术写作,v.,kənˈstreɪn,约束；限定（缩小不确定性范围）,To narrow plausible parameter or projection ranges using observations.
+underestimate,underestimation,学术写作,v.,ˌʌndərˈestɪmeɪt,低估,To predict a value systematically lower than the true observation.
+overestimate,overestimation,学术写作,v.,ˌəʊvərˈestɪmeɪt,高估,To predict a value systematically higher than the true observation.
+caveat,caveats,学术写作,n.,ˈkæviæt,局限性说明；注意事项,"Important qualification or limitation regarding methods, data, or conclusions."
+implication,implications,学术写作,n.,ˌɪmplɪˈkeɪʃən,启示；意义；潜在影响,Broader scientific or policy significance of the study's results.

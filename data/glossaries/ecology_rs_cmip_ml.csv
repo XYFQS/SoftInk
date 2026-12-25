@@ -1,0 +1,242 @@
+﻿term,aliases,domain,pos,phonetic,zh,en_note
+# === 1. 生态系统与碳水循环 (Ecosystems & Carbon-Water Cycles) ===
+GPP,gross primary productivity|gross primary production,生态系统,abbr.,ˌdʒiː piː ˈpiː,总初级生产力,Total carbon fixed by ecosystem photosynthesis per unit area and time.
+NPP,net primary productivity|net primary production,生态系统,abbr.,ˌen piː ˈpiː,净初级生产力,GPP minus autotrophic respiration (Ra); net carbon gain by vegetation.
+NEP,net ecosystem productivity|net ecosystem production,生态系统,abbr.,ˌen iː ˈpiː,净生态系统生产力,NPP minus heterotrophic respiration (Rh); net carbon balance before disturbances.
+NEE,net ecosystem exchange,生态系统,abbr.,ˌen iː ˈiː,净生态系统碳交换,Flux-tower measured net CO2 exchange between ecosystem and atmosphere (negative = uptake).
+NBP,net biome productivity|net biome production,生态系统,abbr.,ˌen biː ˈpiː,净生物群落生产力,Regional/long-term carbon balance accounting for fire/harvest/disturbance losses.
+evapotranspiration,ET|evapo-transpiration,生态系统,n.,ɪˌvæpəʊˌtrænspɪˈreɪʃən,蒸散发；蒸腾蒸发,Sum of soil/canopy evaporation and plant transpiration from land to atmosphere.
+potential evapotranspiration,PET,生态系统,n.,,潜在蒸散发,Atmospheric evaporative demand assuming unlimited water supply.
+transpiration,,生态系统,n.,ˌtrænspɪˈreɪʃən,蒸腾作用,Water vapor loss through plant stomata.
+VPD,vapor pressure deficit|vapour pressure deficit,生态系统,abbr.,ˌviː piː ˈdiː,饱和水汽压差,Difference between saturation and actual air vapor pressure; key driver of stomatal closure.
+WUE,water use efficiency,生态系统,abbr.,,水分利用效率,Ratio of carbon uptake (e.g. GPP) to water loss (ET or transpiration).
+LUE,light use efficiency,生态系统,abbr.,,光能利用效率,Efficiency of converting absorbed photosynthetically active radiation (APAR) into biomass/GPP.
+CUE,carbon use efficiency,生态系统,abbr.,,碳利用效率,Ratio of NPP to GPP representing carbon allocation to growth vs respiration.
+phenology,phenological,生态系统,n.,fɪˈnɒlədʒi,物候；物候学,Timing of recurring biological events such as leaf-out and senescence.
+SOS,start of season|start of growing season,生态系统,abbr.,,生长季开始期；返青期,Onset date of active vegetation growth in spring.
+EOS,end of season|end of growing season,生态系统,abbr.,,生长季结束期；枯黄期,Date when vegetation senescence completes in autumn.
+LOS,length of season|growing season length|GSL,生态系统,abbr.,,生长季长度,Duration between SOS and EOS.
+greening,,生态系统,n.,ˈɡriːnɪŋ,绿化；植被变绿趋势,Positive long-term trend in vegetation greenness or LAI.
+browning,,生态系统,n.,ˈbraʊnɪŋ,褐化；植被退化变褐,Negative trend in vegetation greenness/productivity due to stress or drought.
+senescence,,生态系统,n.,sɪˈnesəns,衰老；叶片枯黄衰老期,Biological aging process leading to chlorophyll degradation and leaf fall.
+biomass,AGB|BGB|aboveground biomass,生态系统,n.,ˈbaɪəʊmæs,生物量（地上/地下生物量）,"Total mass of living organisms in a given area (AGB = aboveground, BGB = belowground)."
+carbon sink,,生态系统,n.,,碳汇,Ecosystem or reservoir absorbing more carbon from the atmosphere than it releases.
+carbon source,,生态系统,n.,,碳源,Ecosystem or process releasing more carbon to the atmosphere than it absorbs.
+carbon sequestration,sequestration,生态系统,n.,ˌsiːkwəˈstreɪʃən,固碳；碳封存,Long-term uptake and storage of atmospheric CO2 in vegetation or soil.
+SOC,soil organic carbon,生态系统,abbr.,,土壤有机碳,Carbon component of soil organic matter; largest terrestrial carbon pool.
+SOM,soil organic matter,生态系统,abbr.,,土壤有机质,Organic fraction of soil derived from decomposed plant and microbial residues.
+autotrophic respiration,Ra,生态系统,n.,,自养呼吸,CO2 released by plants themselves during growth and maintenance metabolism.
+heterotrophic respiration,Rh,生态系统,n.,,异养呼吸,CO2 released by soil microbes and decomposers breaking down organic matter.
+ecosystem respiration,Reco|ER,生态系统,n.,,生态系统呼吸,Total ecosystem CO2 release (Ra + Rh).
+eddy covariance,EC|flux tower,生态系统,n.,,涡度相关（法）；通量观测,"Micrometeorological method directly measuring land-atmosphere CO2, water, and energy fluxes."
+FLUXNET,,生态系统,n.,,全球通量观测网,Global network of regional eddy-covariance flux tower sites.
+biome,,生态系统,n.,ˈbaɪəʊm,生物群落；生物群系,Major regional ecological community classified by climate and dominant vegetation.
+ecotone,,生态系统,n.,ˈiːkəʊtəʊn,生态交错带；生态过渡带,Transition zone between two adjacent ecological communities or biomes.
+biodiversity,,生态系统,n.,ˌbaɪəʊdaɪˈvɜːsəti,生物多样性,"Variety of life across genetic, species, and ecosystem levels."
+trophic,,生态系统,adj.,ˈtrɒfɪk,营养级的；食物链的,Relating to feeding relationships and energy transfer in food webs.
+allometry,allometric,生态系统,n.,əˈlɒmətri,异速生长；异速生长关系,Scaling relationship between organism body size and traits (e.g. tree DBH to biomass).
+stomatal conductance,gs,生态系统,n.,,气孔导度,Measure of the rate of CO2 entry or water vapor exit through leaf stomata.
+photosynthesis,photosynthetic,生态系统,n.,ˌfəʊtəʊˈsɪnθəsɪs,光合作用,Process by which plants convert light energy and CO2 into organic carbon.
+canopy,,生态系统,n.,ˈkænəpi,冠层；林冠,Uppermost layer of vegetation formed by plant crowns.
+understory,understorey,生态系统,n.,ˈʌndəstɔːri,林下层；下层植被,Vegetation layer growing beneath the main forest canopy.
+litterfall,,生态系统,n.,ˈlɪtəfɔːl,凋落物；枯枝落叶,"Dead plant material (leaves, twigs) falling onto the soil surface."
+permafrost,,生态系统,n.,ˈpɜːməfrɒst,多年冻土；永冻层,Ground that remains continuously at or below 0 °C for at least two consecutive years.
+albedo,,生态系统,n.,ælˈbiːdəʊ,反照率；地表反照率,Fraction of incoming solar radiation reflected by a surface.
+roughness length,,生态系统,n.,,粗糙度长度,Aerodynamic parameter characterizing surface turbulence transfer over vegetation.
+soil moisture,SM|SWC,生态系统,n.,,土壤水分；土壤含水量,Water content stored in the unsaturated soil zone (root-zone or surface).
+runoff,,生态系统,n.,ˈrʌnɒf,径流；地表径流,Water flow over land surface or subsurface into streams and rivers.
+catchment,watershed|basin,生态系统,n.,ˈkætʃmənt,流域；集水区,Land area draining precipitation into a common outlet.
+drought,,生态系统,n.,draʊt,干旱,Prolonged period of abnormally low water availability (meteorological/agricultural/ecological).
+flash drought,,生态系统,n.,,骤旱；突发性干旱,Rapid-onset drought driven by high evaporative demand and precipitation deficit.
+SPEI,standardized precipitation evapotranspiration index,生态系统,abbr.,,标准化降水蒸散指数,Multiscale drought index combining precipitation and PET.
+SPI,standardized precipitation index,生态系统,abbr.,,标准化降水指数,Precipitation-only meteorological drought index.
+PDSI,Palmer drought severity index,生态系统,abbr.,,帕尔默干旱严重指数,Soil moisture balance drought index incorporating temperature and precipitation.
+resilience,,生态系统,n.,rɪˈzɪliəns,恢复力；弹性；韧性,Capacity of an ecosystem to absorb disturbance and recover its state/function.
+resistance,,生态系统,n.,rɪˈzɪstəns,抵抗力；抗逆性,Ability of an ecosystem to remain unchanged during disturbance or stress.
+tipping point,,生态系统,n.,,临界点；突变阈值,Critical threshold beyond which an ecosystem shifts abruptly to an alternative state.
+disturbance,,生态系统,n.,dɪˈstɜːbəns,干扰（如火灾、虫害、砍伐）,Temporary event causing pronounced change in ecosystem structure or biomass.
+succession,,生态系统,n.,səkˈseʃən,演替；生态演替,Directional change in species composition and ecosystem structure over time.
+afforestation,,生态系统,n.,æˌfɒrɪˈsteɪʃən,造林；荒山造林,Establishing forest on land that has not been forested recently.
+reforestation,,生态系统,n.,ˌriːfɒrɪˈsteɪʃən,再造林；迹地更新,Re-establishing forest cover on previously forested land.
+deforestation,,生态系统,n.,ˌdiːfɒrɪˈsteɪʃən,毁林；森林砍伐,Permanent conversion of forest land to non-forest uses.
+LULC,land use and land cover|LULCC,生态系统,abbr.,,土地利用与土地覆被（变化）,Human use and physical cover types of the Earth's terrestrial surface.
+ecosystem services,ES,生态系统,n.,,生态系统服务,"Benefits that humans obtain from ecosystems (provisioning, regulating, cultural, supporting)."
+CO2 fertilization,carbon fertilization,生态系统,n.,,二氧化碳施肥效应,Enhanced plant photosynthesis and WUE under elevated atmospheric CO2 concentrations.
+nitrogen deposition,,生态系统,n.,,氮沉降,Input of reactive atmospheric nitrogen compounds onto terrestrial and aquatic ecosystems.
+phenotypic plasticity,plasticity,生态系统,n.,,表型可塑性,Ability of an organism to alter traits in response to environmental conditions.
+acclimation,,生态系统,n.,ˌæklɪˈmeɪʃən,驯化；生理适应,Physiological adjustment of plants/ecosystems to changing climate conditions.
+ecohydrology,ecohydrological,生态系统,n.,,生态水文学,Interdisciplinary study of interactions between water cycles and ecosystems.
+biogeochemistry,biogeochemical,生态系统,n.,ˌbaɪəʊˌdʒiːəʊˈkemɪstri,生物地球化学,"Study of chemical, physical, geological, and biological cycles (C, N, P, H2O)."
+biogeophysics,biogeophysical,生态系统,n.,,生物地球物理（效应）,"Physical land-atmosphere feedbacks such as albedo, roughness, and latent heat partitioning."
+Bowen ratio,,生态系统,n.,,波文比,Ratio of sensible heat flux (H) to latent heat flux (LE).
+latent heat flux,LE,生态系统,n.,,潜热通量,Energy flux associated with water phase change (evapotranspiration).
+sensible heat flux,H,生态系统,n.,,感热通量,Convective heat transfer between the land surface and atmosphere driven by temperature gradient.
+net radiation,Rn,生态系统,n.,,净辐射,Balance of incoming and outgoing shortwave and longwave radiation at the surface.
+PAR,photosynthetically active radiation,生态系统,abbr.,,光合有效辐射,Solar radiation in the 400–700 nm spectral band used by plants for photosynthesis.
+APAR,absorbed photosynthetically active radiation,生态系统,abbr.,,吸收的光合有效辐射,Portion of incoming PAR actually absorbed by the plant canopy (fPAR * PAR).
+fPAR,FAPAR|fraction of absorbed photosynthetically active radiation,生态系统,abbr.,,光合有效辐射吸收比例,Fraction of incident PAR absorbed by green vegetation.
+# === 2. 生态遥感与对地观测 (Ecological Remote Sensing & GIS) ===
+remote sensing,RS,生态遥感,n.,,遥感；对地观测,"Acquiring information about Earth's surface from satellite, airborne, or UAV sensors without physical contact."
+NDVI,normalized difference vegetation index,生态遥感,abbr.,,归一化植被指数,(NIR - Red) / (NIR + Red); classic proxy for vegetation greenness.
+EVI,enhanced vegetation index,生态遥感,abbr.,,增强型植被指数,Vegetation index correcting for canopy background and atmospheric aerosol effects; less prone to saturation.
+kNDVI,kernel NDVI,生态遥感,abbr.,,核归一化植被指数,Nonlinear kernel-based NDVI overcoming saturation in dense canopies.
+NIRv,near-infrared reflectance of vegetation,生态遥感,abbr.,,植被近红外反射率,NDVI * NIR; strongly correlated with canopy photosynthetic capacity and GPP.
+SIF,solar-induced chlorophyll fluorescence|CSIF|GOSIF,生态遥感,abbr.,,日光诱导叶绿素荧光,Weak electromagnetic emission (650–800 nm) from chlorophyll directly linked to actual photosynthesis.
+LAI,leaf area index,生态遥感,abbr.,,叶面积指数,One-sided green leaf area per unit ground surface area (m²/m²).
+FVC,fractional vegetation cover,生态遥感,abbr.,,植被覆盖度,Vertical projected fraction of ground covered by green vegetation.
+NDWI,normalized difference water index,生态遥感,abbr.,,归一化水体指数,Spectral index highlighting open water or canopy liquid water content.
+NBR,normalized burn ratio,生态遥感,abbr.,,归一化燃烧指数,Spectral index using NIR and SWIR bands to detect burned areas and fire severity.
+LST,land surface temperature,生态遥感,abbr.,,地表温度,Radiative skin temperature of the land surface retrieved from thermal infrared bands.
+VOD,vegetation optical depth,生态遥感,abbr.,,植被光学厚度,Microwave remote sensing metric sensitive to vegetation water content and aboveground biomass.
+SAR,synthetic aperture radar,生态遥感,abbr.,,合成孔径雷达,Active microwave imaging radar penetrating clouds and sensitive to surface structure/moisture.
+InSAR,interferometric SAR,生态遥感,abbr.,,合成孔径雷达干涉测量,Technique using radar phase differences to map surface deformation and canopy height.
+LiDAR,lidar|light detection and ranging,生态遥感,abbr.,ˈlaɪdɑː,激光雷达,"Active laser ranging technology measuring 3D canopy structure, height, and terrain elevation."
+GEDI,Global Ecosystem Dynamics Investigation,生态遥感,abbr.,,星载激光雷达生态系统探测任务,NASA spaceborne full-waveform LiDAR on ISS measuring forest canopy height and biomass.
+MODIS,Moderate Resolution Imaging Spectroradiometer,生态遥感,abbr.,ˈmɒdɪs,中分辨率成像光谱仪,Flagship NASA sensor aboard Terra/Aqua providing daily global ecological products.
+Landsat,,生态遥感,n.,ˈlændsæt,陆地卫星（系列）,Longest-running continuous 30 m optical Earth observation satellite series.
+Sentinel,Sentinel-1|Sentinel-2,生态遥感,n.,ˈsentɪnəl,哨兵卫星（欧空局）,ESA Copernicus satellite fleet (S1 = C-band SAR; S2 = 10–20 m multispectral optical).
+AVHRR,GIMMS,生态遥感,abbr.,,甚高分辨率辐射计,NOAA long-term (since 1981) satellite sensor underpinning GIMMS NDVI3g datasets.
+OCO-2,OCO-3,生态遥感,abbr.,,轨道碳观测者卫星,NASA satellites retrieving atmospheric column CO2 (XCO2) and SIF.
+TROPOMI,,生态遥感,abbr.,,对流层观测仪,Sentinel-5P hyperspectral sensor providing daily global SIF and trace-gas observations.
+GEE,Google Earth Engine,生态遥感,abbr.,,谷歌地球引擎,Cloud-based planetary-scale geospatial analysis platform for satellite imagery.
+reflectance,surface reflectance|TOA reflectance,生态遥感,n.,rɪˈflektəns,反射率（地表反射率/大气顶反射率）,Ratio of reflected to incident electromagnetic energy in a given spectral band.
+radiance,,生态遥感,n.,ˈreɪdiəns,辐亮度；辐射亮度,Radiant flux emitted/reflected per unit solid angle and projected area.
+emissivity,,生态遥感,n.,ˌiːmɪˈsɪvəti,发射率；比辐射率,Efficiency of a surface in emitting thermal radiation compared to a blackbody.
+backscatter,backscattering,生态遥感,n.,ˈbækskætə,后向散射（系数）,Radar signal reflected back toward the SAR sensor (often denoted σ⁰ in dB).
+BRDF,bidirectional reflectance distribution function,生态遥感,abbr.,,双向反射分布函数,Function describing how surface reflectance varies with illumination and viewing geometry.
+radiometric,radiometric calibration|radiometric correction,生态遥感,adj.,ˌreɪdiəʊˈmetrɪk,辐射的；辐射定标/校正,Converting raw digital numbers (DN) to physical radiance or reflectance.
+atmospheric correction,,生态遥感,n.,,大气校正,Removing atmospheric scattering and absorption effects to retrieve surface reflectance.
+orthorectification,orthorectified,生态遥感,n.,,正射校正,Removing terrain relief displacement and sensor tilt geometric distortions.
+geometric correction,georeferencing,生态遥感,n.,,几何校正；地理配准,Aligning imagery to a real-world geographic coordinate reference system.
+spatial resolution,,生态遥感,n.,,空间分辨率,"Ground dimension represented by a single pixel (e.g. 10 m, 30 m, 500 m)."
+temporal resolution,revisit time,生态遥感,n.,,时间分辨率；重访周期,Time interval between consecutive observations of the same location.
+spectral resolution,,生态遥感,n.,,光谱分辨率,Number and narrowness of wavelength bands measured by a sensor.
+hyperspectral,,生态遥感,adj.,ˌhaɪpəˈspektrəl,高光谱的,Imaging across hundreds of contiguous narrow spectral bands.
+multispectral,,生态遥感,adj.,ˌmʌltiˈspektrəl,多光谱的,"Imaging across several discrete spectral bands (e.g. RGB, Red-Edge, NIR, SWIR)."
+red-edge,red edge,生态遥感,n.,,红边（波段）,Sharp reflectance rise between 680–750 nm highly sensitive to chlorophyll content.
+SWIR,shortwave infrared,生态遥感,abbr.,,短波红外,Spectral region (~1.3–2.5 μm) sensitive to leaf/soil moisture and burned areas.
+NIR,near-infrared,生态遥感,abbr.,,近红外,Spectral region (~0.75–1.3 μm) strongly reflected by healthy leaf mesophyll structure.
+TIR,thermal infrared,生态遥感,abbr.,,热红外,Spectral region (~8–14 μm) used for land surface temperature retrieval.
+cloud masking,cloud mask,生态遥感,n.,,云掩膜；去云处理,Identifying and removing cloud and cloud-shadow contaminated pixels.
+gap filling,gap-filling,生态遥感,n.,,缺失值填补；时空插补,Reconstructing missing satellite observations caused by clouds or sensor gaps.
+compositing,MVC|maximum value composite,生态遥感,n.,kəmˈpɒzɪtɪŋ,影像合成（如最大值合成）,Combining multi-date imagery into a cleaner composite (e.g. 8-day or 16-day).
+harmonic analysis,HANTS,生态遥感,n.,,谐波分析（时间序列滤波）,Fitting Fourier/sinusoidal harmonics to reconstruct smooth seasonal vegetation curves.
+Savitzky-Golay,SG filter,生态遥感,n.,,SG 滤波；萨维茨基-戈雷滤波,Local polynomial smoothing filter widely used to denoise NDVI/EVI time series.
+spectral unmixing,SMA,生态遥感,n.,,光谱解混；混合像元分解,Decomposing mixed pixel spectra into endmember abundance fractions.
+endmember,,生态遥感,n.,ˈendmembə,端元（纯像元光谱）,Pure spectral signature representing a single land-cover component.
+pixel,sub-pixel|subpixel,生态遥感,n.,ˈpɪksəl,像元；像素（亚像元）,Smallest discrete spatial unit of a raster image.
+raster,,生态遥感,n.,ˈrɑːstə,栅格（数据）,"Gridded spatial data organized as rows and columns of pixels (e.g. GeoTIFF, NetCDF)."
+vector,,生态遥感,n.,ˈvektə,矢量（数据）,"Geographic features represented by points, lines, and polygons (e.g. Shapefile, GeoJSON)."
+DEM,digital elevation model|DSM|DTM,生态遥感,abbr.,,数字高程模型,"Gridded representation of terrain elevation (DSM = surface, DTM = bare terrain)."
+CRS,coordinate reference system|projection,生态遥感,abbr.,,坐标参考系统；地图投影,"Mathematical framework defining how coordinates map onto the Earth (e.g. WGS84, EPSG:4326)."
+resampling,,生态遥感,n.,ˌriːˈsɑːmplɪŋ,重采样,"Interpolating raster values onto a new grid/resolution (nearest, bilinear, cubic)."
+reprojection,,生态遥感,n.,ˌriːprəˈdʒekʃən,重投影,Transforming spatial data from one coordinate reference system to another.
+mosaic,mosaicking,生态遥感,n.,məʊˈzeɪɪk,影像镶嵌；拼接,Merging multiple adjacent satellite tiles into a single seamless raster.
+ground truth,in-situ|in situ,生态遥感,n.,,地面真值；实地观测,Field measurements collected on the ground to calibrate and validate remote sensing products.
+retrieval,,生态遥感,n.,rɪˈtriːvəl,反演；参数反演,Estimating biophysical/geophysical variables from satellite radiance or reflectance.
+inversion,,生态遥感,n.,ɪnˈvɜːʃən,反演；模型反演,Inferring surface parameters by inverting a radiative transfer model (e.g. PROSAIL).
+radiative transfer model,RTM|PROSAIL,生态遥感,n.,,辐射传输模型,"Physical model simulating light interaction with leaves, canopies, and atmosphere."
+UAV,unmanned aerial vehicle|drone,生态遥感,abbr.,,无人机（遥感）,"Low-altitude airborne platform carrying RGB, multispectral, thermal, or LiDAR sensors."
+saturation,,生态遥感,n.,ˌsætʃəˈreɪʃən,饱和效应（如高植被区 NDVI 饱和）,Loss of index sensitivity at high LAI or dense biomass levels.
+phenocam,PhenoCam,生态遥感,n.,,物候相机,Near-surface digital repeat photography network tracking canopy greenness (GCC).
+# === 3. 未来情景与气候模式 (CMIP & Climate Scenarios) ===
+CMIP,CMIP6|CMIP5|Coupled Model Intercomparison Project,CMIP/气候,abbr.,,耦合模式比较计划,WCRP global framework coordinating standardized Earth system & climate model experiments.
+GCM,general circulation model|global climate model,CMIP/气候,abbr.,,大气环流模式；全球气候模式,Numerical model simulating global atmosphere-ocean circulation and climate response.
+ESM,Earth system model|ESMs,CMIP/气候,abbr.,,地球系统模式,"GCM coupled with interactive biogeochemical cycles (terrestrial/ocean carbon, dynamic vegetation)."
+DGVM,dynamic global vegetation model|TRENDY,CMIP/气候,abbr.,,动态全球植被模型,"Process-based model simulating terrestrial vegetation dynamics, carbon, and water cycles."
+LSM,land surface model,CMIP/气候,abbr.,,陆面过程模式,"Model component simulating land-atmosphere energy, water, and carbon exchanges (e.g. CLM, Noah-MP)."
+SSP,Shared Socioeconomic Pathway|SSPs,CMIP/气候,abbr.,,共享社会经济路径,CMIP6 scenario narratives describing future socioeconomic development (SSP1–SSP5).
+SSP1-2.6,SSP126,CMIP/气候,abbr.,,可持续发展低排放情景（2.6 W/m²）,Sustainability pathway targeting ~2.6 W/m² radiative forcing by 2100.
+SSP2-4.5,SSP245,CMIP/气候,abbr.,,中间路径中等排放情景（4.5 W/m²）,Middle-of-the-road pathway stabilizing around 4.5 W/m² by 2100.
+SSP3-7.0,SSP370,CMIP/气候,abbr.,,区域竞争中高排放情景（7.0 W/m²）,Regional rivalry high-emission pathway reaching ~7.0 W/m² by 2100.
+SSP5-8.5,SSP585,CMIP/气候,abbr.,,化石燃料主导高排放情景（8.5 W/m²）,Fossil-fueled development high-emission upper-bound scenario (~8.5 W/m²).
+RCP,Representative Concentration Pathway|RCP4.5|RCP8.5,CMIP/气候,abbr.,,典型浓度路径（CMIP5 情景）,Greenhouse gas concentration trajectories used in CMIP5/IPCC AR5.
+ScenarioMIP,,CMIP/气候,abbr.,,情景模式比较计划,CMIP6 endorsed MIP producing future climate projections under SSP-RCP scenarios.
+historical,historical run,CMIP/气候,n.,,历史模拟试验（1850–2014）,CMIP baseline simulation forced with observed historical natural and anthropogenic forcings.
+piControl,pre-industrial control,CMIP/气候,abbr.,,工业化前控制试验,Unforced equilibrium simulation under 1850 pre-industrial boundary conditions.
+DAMIP,,CMIP/气候,abbr.,,检测与归因模式比较计划,"CMIP6 experiments separating greenhouse gas, aerosol, and natural climate forcings."
+LUMIP,,CMIP/气候,abbr.,,土地利用模式比较计划,CMIP6 experiments quantifying biogeophysical and biogeochemical impacts of land-use change.
+C4MIP,,CMIP/气候,abbr.,,耦合气候-碳循环模式比较计划,"CMIP6 MIP investigating carbon-climate feedbacks (e.g. 1pctCO2, bgc, rad runs)."
+radiative forcing,RF|ERF,CMIP/气候,n.,,辐射强迫（有效辐射强迫）,Change in net radiative flux at tropopause/TOA due to climate drivers (W/m²).
+climate sensitivity,ECS|TCR,CMIP/气候,n.,,气候敏感度（平衡态/瞬态）,"Warming response to doubled atmospheric CO2 (ECS = equilibrium, TCR = transient)."
+downscaling,statistical downscaling|dynamical downscaling,CMIP/气候,n.,,降尺度（统计降尺度/动力降尺度）,Deriving fine-resolution regional/local climate data from coarse-grid GCM outputs.
+bias correction,QDM|quantile mapping|QM|ISIMIP,CMIP/气候,n.,,偏差校正（分位数映射等）,Statistical adjustment removing systematic model biases relative to observations.
+reanalysis,ERA5|ERA5-Land|MERRA-2|CRU,CMIP/气候,n.,ˌriːəˈnæləsɪs,再分析资料（如 ERA5）,Observationally constrained gridded atmospheric/land climate datasets produced via data assimilation.
+data assimilation,DA,CMIP/气候,n.,,资料同化；数据同化,Optimal fusion of observations with numerical model states to improve estimates.
+ensemble,multi-model ensemble|MME|ensemble mean,CMIP/气候,n.,ɒnˈsɒmbəl,集合；多模式集合（集合平均）,Group of simulations from multiple models or initial conditions used to quantify mean and spread.
+emergent constraint,EC,CMIP/气候,n.,,涌现约束,Using an observed inter-model relationship to narrow uncertainty in future climate projections.
+internal variability,,CMIP/气候,n.,,内部变率；自然内部波动,"Unforced climate fluctuations arising from chaotic atmosphere-ocean dynamics (e.g. ENSO, PDO)."
+model uncertainty,structural uncertainty,CMIP/气候,n.,,模式不确定性；结构不确定性,Projection spread caused by differing physics/parameterizations across climate models.
+scenario uncertainty,,CMIP/气候,n.,,情景不确定性,Projection spread caused by unknown future socioeconomic/emission trajectories.
+attribution,detection and attribution,CMIP/气候,n.,ˌætrɪˈbjuːʃən,归因；气候变化检测与归因,Quantifying the relative contributions of human and natural drivers to observed changes.
+projection,climate projection,CMIP/气候,n.,prəˈdʒekʃən,预估；未来情景预估,Simulated climate response conditional on a specific future emission/socioeconomic scenario.
+anomaly,anomalies,CMIP/气候,n.,əˈnɒməli,距平；异常值,Deviation of a variable from its long-term climatological baseline mean.
+climatology,,CMIP/气候,n.,ˌklaɪməˈtɒlədʒi,气候态；多年平均态,Long-term average and seasonal cycle of climate variables (commonly 30-year baseline).
+detrend,detrended|detrending,CMIP/气候,v.,,去趋势,Removing long-term linear or nonlinear trends to isolate interannual variability.
+deseasonalize,deseasonalized,CMIP/气候,v.,,去季节性；消除季节循环,Removing the mean seasonal cycle from a time series.
+teleconnection,,CMIP/气候,n.,ˌtelɪkəˈnekʃən,遥相关,Statistically significant climate linkage between geographically distant regions.
+ENSO,El Nino|La Nina,CMIP/气候,abbr.,,厄尔尼诺-南方涛动,Major coupled ocean-atmosphere mode in the tropical Pacific driving global interannual anomalies.
+monsoon,,CMIP/气候,n.,mɒnˈsuːn,季风,Seasonal reversal of prevailing winds and associated precipitation regimes.
+extreme event,climate extremes|compound extremes,CMIP/气候,n.,,极端事件；复合极端事件,Rare high-impact weather/climate anomalies (e.g. compound hot-dry heatwaves).
+heatwave,heat wave,CMIP/气候,n.,ˈhiːtweɪv,热浪；高温热浪,Prolonged period of excessively hot weather relative to local norms.
+carbon-climate feedback,feedback,CMIP/气候,n.,,碳-气候反馈,"Bidirectional coupling where warming alters carbon sinks/sources, further affecting CO2 and climate."
+parameterization,parameterize|parameterized,CMIP/气候,n.,pəˌræmɪtəraɪˈzeɪʃən,参数化（方案）,Representing sub-grid physical or biological processes via simplified empirical/physical equations.
+spin-up,spinup,CMIP/气候,n.,,模式预热；平衡态启动运行,"Initial model run allowing slow pools (soil carbon, deep ocean) to reach equilibrium."
+forcing,climate forcing,CMIP/气候,n.,ˈfɔːsɪŋ,强迫；驱动因子,External energy or boundary driver pushing the climate or ecosystem model.
+NetCDF,nc|xarray,CMIP/气候,abbr.,,网络通用数据格式（地学多维数组）,Self-describing multidimensional scientific array file format standard in CMIP/climate science.
+IPCC,AR6,CMIP/气候,abbr.,,政府间气候变化专门委员会（第六次评估报告）,UN body assessing global climate science (Assessment Report 6).
+# === 4. 机器学习与统计建模 (Machine Learning & Statistics) ===
+ablation,ablation study|ablation experiment,机器学习,n.,æbˈleɪʃən,消融；消融实验（冰川学中亦指消融）,Systematically removing model components or features to evaluate their individual contribution.
+regularization,L1|L2|Ridge|Lasso,机器学习,n.,ˌreɡjʊləraɪˈzeɪʃən,正则化,Adding penalty terms to the loss function to prevent overfitting and improve generalization.
+overfitting,overfit,机器学习,n.,ˌəʊvəˈfɪtɪŋ,过拟合,Model fits training noise too closely and degrades on unseen test data.
+underfitting,underfit,机器学习,n.,ˌʌndəˈfɪtɪŋ,欠拟合,Model lacks sufficient capacity to capture underlying patterns in the data.
+generalization,generalize,机器学习,n.,ˌdʒenrəlaɪˈzeɪʃən,泛化能力；推广能力,Ability of a trained model to perform accurately on unseen spatial/temporal domains.
+spatial autocorrelation,autocorrelation,机器学习,n.,,空间自相关,Tendency of geographically nearby observations to have similar values; can inflate random CV accuracy.
+spatial cross-validation,spatial CV|block CV,机器学习,n.,,空间交叉验证；分块交叉验证,Cross-validation splitting folds geographically to avoid spatial data leakage.
+data leakage,leakage,机器学习,n.,,数据泄露,"Information from validation/test sets inadvertently enters model training, causing optimistic bias."
+collinearity,multicollinearity|VIF,机器学习,n.,kəˌlɪniˈærəti,共线性；多重共线性,"Strong linear correlation among predictor variables, distorting feature importance/coefficients."
+feature importance,,机器学习,n.,,特征重要性,Metric quantifying how strongly each input variable contributes to predictions.
+SHAP,Shapley|SHapley Additive exPlanations,机器学习,abbr.,ʃæp,沙普利加性解释（可解释性归因）,Game-theoretic explainable AI framework attributing individual predictions to each feature.
+PDP,partial dependence plot,机器学习,abbr.,,部分依赖图,Visualization showing the marginal effect of one or two features on predicted outcome.
+explainable AI,XAI|interpretability,机器学习,abbr.,,可解释人工智能；模型可解释性,Methods making black-box machine learning predictions transparent and physically meaningful.
+random forest,RF,机器学习,n.,,随机森林,Ensemble of bagged decision trees widely used in ecological mapping and regression.
+XGBoost,LightGBM|GBDT|gradient boosting,机器学习,n.,,梯度提升决策树（XGBoost/LightGBM）,Sequential tree-boosting algorithms excelling on tabular environmental/remote sensing data.
+MLP,multilayer perceptron,机器学习,abbr.,,多层感知机,Classic feedforward fully connected neural network.
+CNN,convolutional neural network,机器学习,abbr.,,卷积神经网络,Neural architecture using spatial convolutions to extract image/raster features.
+RNN,LSTM|GRU,机器学习,abbr.,,循环神经网络（长短期记忆网络）,Sequential neural architectures modeling temporal dependencies and memory effects in time series.
+Transformer,self-attention|attention,机器学习,n.,trænsˈfɔːmə,注意力机制网络架构（Transformer）,Deep learning architecture using self-attention to capture long-range spatiotemporal dependencies.
+U-Net,UNet,机器学习,n.,,U型语义分割网络,Encoder-decoder CNN with skip connections widely used for remote sensing segmentation.
+GNN,graph neural network,机器学习,abbr.,,图神经网络,"Neural network operating on graph-structured data (e.g. river networks, sensor stations)."
+PINN,physics-informed neural network|hybrid modeling,机器学习,abbr.,,物理信息神经网络；物理引导机器学习,Embedding physical conservation laws or process-model equations into ML loss/architecture.
+transfer learning,fine-tuning|pre-training,机器学习,n.,,迁移学习；微调/预训练,Adapting a model pre-trained on one region/dataset to a target task with limited labels.
+domain shift,distribution shift,机器学习,n.,,域偏移；分布偏移,Statistical mismatch between training distribution (e.g. historical) and deployment (e.g. future climate).
+extrapolation,,机器学习,n.,ɪkˌstræpəˈleɪʃən,外推（超出训练数据范围预测）,Predicting beyond the range of training observations; major challenge for tree models in future scenarios.
+interpolation,,机器学习,n.,ɪnˌtɜːpəˈleɪʃən,插值；内插,Estimating unknown values within the spatial or feature range of known data points.
+hyperparameter,hyperparameter tuning,机器学习,n.,,超参数（调优）,"Model configuration set prior to training (e.g. learning rate, max depth, n_estimators)."
+cross-validation,CV|k-fold,机器学习,n.,,交叉验证,Resampling procedure evaluating model generalization across multiple train/validation splits.
+bootstrap,bootstrapping,机器学习,n.,ˈbuːtstræp,自助法；重抽样（估计置信区间）,Resampling with replacement to estimate uncertainty and confidence intervals.
+ensemble learning,bagging|boosting|stacking,机器学习,n.,,集成学习,Combining multiple base learners to reduce variance and/or bias.
+dimensionality reduction,PCA|t-SNE|UMAP,机器学习,n.,,降维（主成分分析等）,Projecting high-dimensional features into fewer informative components.
+clustering,k-means|DBSCAN,机器学习,n.,ˈklʌstərɪŋ,聚类分析,Unsupervised grouping of observations based on feature similarity.
+semantic segmentation,segmentation,机器学习,n.,,语义分割（逐像元分类）,Assigning a class label (e.g. land-cover type) to every pixel in an image.
+super-resolution,SR,机器学习,n.,,超分辨率重建,Deep learning enhancement increasing the spatial resolution of coarse satellite imagery.
+imbalanced data,class imbalance,机器学习,n.,,类别不平衡,"Skewed class frequencies requiring weighted losses, focal loss, or resampling."
+loss function,objective function,机器学习,n.,,损失函数；目标函数,Differentiable function quantifying prediction error minimized during training.
+gradient descent,SGD|Adam,机器学习,n.,,梯度下降（优化器）,Iterative optimization updating parameters opposite to the loss gradient.
+backpropagation,,机器学习,n.,ˌbækprɒpəˈɡeɪʃən,反向传播算法,Algorithm computing parameter gradients via the chain rule in neural networks.
+dropout,,机器学习,n.,ˈdrɒpaʊt,随机失活（正则化层）,Randomly zeroing neuron activations during training to reduce co-adaptation and overfitting.
+batch normalization,BatchNorm|LayerNorm,机器学习,n.,,批归一化；层归一化,Normalizing intermediate layer activations to stabilize and accelerate training.
+embedding,latent representation,机器学习,n.,ɪmˈbedɪŋ,嵌入表示；隐空间表征,Dense continuous vector encoding high-dimensional inputs or spatiotemporal context.
+uncertainty quantification,UQ|epistemic|aleatoric,机器学习,n.,,不确定性量化（认知/偶然不确定性）,Estimating predictive intervals separating model ignorance (epistemic) and data noise (aleatoric).
+RMSE,root mean square error,机器学习,abbr.,,均方根误差,Square root of mean squared residuals; penalizes large errors heavily.
+MAE,mean absolute error,机器学习,abbr.,,平均绝对误差,Mean of absolute prediction errors; less sensitive to outliers than RMSE.
+R2,coefficient of determination|R-squared,机器学习,abbr.,,决定系数,Proportion of target variance explained by the model.
+NSE,Nash-Sutcliffe efficiency,机器学习,abbr.,,纳什效率系数,"Hydrological/ecological goodness-of-fit metric (1 = perfect, 0 = mean baseline)."
+KGE,Kling-Gupta efficiency,机器学习,abbr.,,克林-古普塔效率系数,"Decomposed hydrological metric combining correlation, bias ratio, and variability ratio."
+IoU,mIoU|intersection over union,机器学习,abbr.,,交并比（平均交并比）,Overlap metric evaluating segmentation/object detection masks.
+F1-score,F1|precision|recall|AUC|ROC,机器学习,abbr.,,F1 分数（精确率/召回率/AUC）,Classification accuracy metrics balancing false positives and false negatives.
+p-value,significance level,机器学习,n.,,p 值；显著性水平,Probability of observing an effect at least as extreme under the null hypothesis.
+Mann-Kendall,MK test|Sen's slope,机器学习,n.,,曼-肯德尔趋势检验（Sen 斜率）,Non-parametric rank test widely used to detect monotonic trends in climate/NDVI time series.
+partial correlation,,机器学习,n.,,偏相关分析,Correlation between two variables while statistically controlling for confounding factors.
+structural equation modeling,SEM,机器学习,n.,,结构方程模型,Multivariate path framework testing direct and indirect causal hypotheses.
+causal inference,Granger causality,机器学习,n.,,因果推断（格兰杰因果）,Statistical methods distinguishing true causal effects from spurious correlation.

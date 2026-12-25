@@ -1,0 +1,25 @@
+# Build & packaging outputs
+bin/
+obj/
+publish/
+release/
+.artifacts/
+*.tmp
+
+# IDE & OS files
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+
+# Local binary assets cache (reproducible via scripts/setup_assets.ps1)
+local_assets/
+src/SoftInk/Assets/Fonts/*.otf
+src/SoftInk/Assets/Fonts/*.ttf
+
+# Python caches
+__pycache__/
+*.pyc
+.venv/
